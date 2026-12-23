@@ -349,7 +349,7 @@ merged node sits in the middle of the junction.
 They draw from z15.4, just under the camera's 15.5 floor, above the route line.
 
 Turn arrows (Settings > Navigation, on by default) are short white arrows with a thin dark
-indigo edge drawn inside the blue line through each turn ahead, 30 m before the maneuver point to
+indigo edge drawn inside the neon-green line through each turn ahead, 30 m before the maneuver point to
 30 m past the corner, from z14, the way Google draws them. They are cut from the line the map
 draws, so they sit on it, and follow a wavy road within half a meter. A corner is rounded into an
 arc of up to 5 m radius, so the arrow curves through the turn the way the car does. The arrow is
@@ -380,7 +380,7 @@ the turn arrows in step, in the route preview, during a drive and on the car scr
 ([SPEC 6.3](../../SPEC.md#63-layer-rules), Route line). Where two roads' centers meet at a
 junction the line turns on a curve that starts 10 m before the corner and ends 10 m after it, a
 right angle passing 3.5 m inside the corner, so the arrow on the line goes round the turn the
-way the car does (SPEC 4.8, The geometry drawn). It is blue, with the slow stretches Google
+way the car does (SPEC 4.8, The geometry drawn). It is neon green (`#39FF14`), with the slow stretches Google
 reports in amber, red and dark red; the delay of the trip as a whole colors the time left in the
 bar and never the line, so a trip with no slow stretch is never amber end to end. In the first
 1.5 km ahead a slow stretch holds until two rechecks in a row leave it out, so the colors just
@@ -484,11 +484,12 @@ The arrow is 202 px times "Arrow size" (Settings > Navigation) on a screen 1080 
 and scales down with a narrower screen, never under 0.4 of that: on an 800 by 480 screen it is
 90 px, where it would have been 42% of the width.
 
-"Navigation icon" (Settings > Navigation) swaps the arrow for a car, a UFO, a pirate ship or a
-rubber duck, which in a drive are 3D (`ui/map/Puck3D.kt`): low-poly meshes for the car, UFO and
-ship, and a smooth, glossy duck ray cast per pixel on a worker thread. They are drawn at the
-heading rounded to a quarter degree, so on a straight they are not redrawn every frame, and the
-shadow is built once. A tap on the arrow
+"Navigation icon" (Settings > Navigation) swaps the arrow for a car, a triangle, a UFO, a pirate
+ship or a rubber duck, which in a drive are 3D (`ui/map/Puck3D.kt`): low-poly meshes for the car,
+triangle, UFO and ship, and a smooth, glossy duck ray cast per pixel on a worker thread. The
+triangle uses the fixed colors listed in SPEC 3.7. They are drawn at the heading rounded to a
+quarter degree, so on a straight they are not redrawn every frame, and the shadow is built once. A
+tap on the navigation icon
 while navigating opens the same choice over the map; a pick shows at once and Cancel puts back
 the old one. The new icon replaces the map symbol's image in place, so the map does not reload.
 

@@ -16,6 +16,7 @@ class SettingsBackupTest {
             "vela_settings" to "theme_mode", "vela_settings" to "voice_volume", "vela_settings" to "ui_font_name",
             "vela_settings" to "saved_pin_tip_done", "vela_settings" to "faster_route_auto",
             "vela_settings" to "faster_route_min_save", "vela_settings" to "car_phone_map", "vela_settings" to "route_line_width",
+            "vela_settings" to "map_palette",
             "vela_settings" to "car_lanes_on", "vela_settings" to "car_route_bar_on", "vela_settings" to "car_speed_on",
             "vela_units" to "imperial",
             "vela_onboarding" to "welcome_done", "vela_onboarding" to "donate_prompt_done", "vela_onboarding" to "voice_prompt_done",
@@ -68,6 +69,7 @@ class SettingsBackupTest {
     fun everyTypeAndTheFontSurviveTheRoundTrip() {
         val settings = mapOf<String, Any?>(
             "theme_mode" to "dark",
+            "map_palette" to "world",
             "keep_screen_on_nav" to true,
             "puck_size" to 3,
             "region_update_mode" to 7L,
@@ -87,7 +89,7 @@ class SettingsBackupTest {
         assertEquals(mapOf("home" to "{}"), got.prefs["vela_shortcuts"])
         assertEquals("Inter", got.font?.name)
         assertArrayEquals(font.bytes, got.font?.bytes)
-        assertEquals(10, got.count)
+        assertEquals(11, got.count)
     }
 
     @Test

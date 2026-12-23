@@ -1342,7 +1342,8 @@
     <string name="settings_map_colors_modern">Modern</string>
     <string name="settings_map_colors_classic">Classic</string>
     <string name="settings_map_colors_contrast">Contrast</string>
-    <string name="settings_map_colors_hint">Modern matches the Google app\'s current palette. Classic is Vela\'s earlier look: white roads, yellow motorways, true greens. Contrast is a night map with warm streets on slate land, for a glance from a mount; by day it draws as Modern.</string>
+    <string name="settings_map_colors_world">NFS World</string>
+    <string name="settings_map_colors_hint">Modern matches the Google app\'s current palette. Classic is Vela\'s earlier look: white roads, yellow motorways, true greens. Contrast is a night map with warm streets on slate land, for a glance from a mount; by day it draws as Modern. NFS World uses blue tactical colors by day and night.</string>
     <string name="shortcut_home">Home</string>
     <string name="shortcut_work">Work</string>
     <string name="map_satellite_attribution" translatable="false">Esri, Maxar, Earthstar Geographics</string>
@@ -1743,6 +1744,7 @@
     <string name="settings_puck_shape">Navigation icon</string>
     <string name="settings_puck_shape_arrow">Arrow</string>
     <string name="settings_puck_shape_car">Car</string>
+    <string name="settings_puck_shape_triangle">Triangle</string>
     <string name="settings_car_red">Red</string>
     <string name="settings_car_blue">Blue</string>
     <string name="settings_car_white">White</string>
@@ -1751,7 +1753,7 @@
     <string name="settings_puck_shape_ufo">UFO</string>
     <string name="settings_puck_shape_ship">Pirate ship</string>
     <string name="settings_puck_shape_duck">Rubber duck</string>
-    <string name="settings_puck_shape_hint">You can also tap the arrow while navigating.</string>
+    <string name="settings_puck_shape_hint">You can also tap the navigation icon while navigating.</string>
     <string name="puck_pick_done">Done</string>
     <string name="puck_pick_cancel">Cancel</string>
     <string name="route_saved_label">Your route: %1$s</string>

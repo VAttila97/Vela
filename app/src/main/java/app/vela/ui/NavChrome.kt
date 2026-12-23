@@ -28,10 +28,10 @@ object RoadLabel {
 }
 
 /** The navigation arrow's size and colors (issue #344): three sizes for eyes that want a bigger
- *  target, and a white-disc variant so the puck does not blend into the blue route line. Both the
+ *  target, and a white-disc variant so the puck does not blend into the neon-green route line. Both the
  *  follow-mode Compose overlay and the map symbol draw from the same bitmap, so one holder feeds
  *  both. A change of [key] replaces the symbol's image on the loaded style (VelaMapView), and a
- *  tap on the arrow while navigating opens the icon choice (PuckPicker). */
+ *  tap on the navigation icon while navigating opens the icon choice (PuckPicker). */
 object PuckStyle {
     const val SIZE_NORMAL = "normal"
     const val SIZE_LARGE = "large"
@@ -49,9 +49,13 @@ object PuckStyle {
     fun whiteDisc(): Boolean = style.value == STYLE_WHITE
     fun key(): String = "${size.value}/${style.value}/${shape.value}/${carColor.value}"
 
-    /** The nav icon (discussion #611): the arrow, or a top-down car in [carColor]. */
+    /**
+     * The nav icon (discussion #611): the flat arrow, a car in [carColor], or a fixed-color
+     * triangle.
+     */
     const val SHAPE_ARROW = "arrow"
     const val SHAPE_CAR = "car"
+    const val SHAPE_TRIANGLE = "triangle"
     const val SHAPE_UFO = "ufo"
     const val SHAPE_SHIP = "ship"
     const val SHAPE_DUCK = "duck"

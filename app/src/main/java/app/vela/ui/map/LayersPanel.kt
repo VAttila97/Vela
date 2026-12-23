@@ -66,6 +66,7 @@ import app.vela.core.data.tiles.MapStyle
 import app.vela.ui.BikeShareLayer
 import app.vela.ui.Buildings3d
 import app.vela.ui.GoogleFree
+import app.vela.ui.MapColors
 import app.vela.ui.MapLook
 import app.vela.ui.MapPoiPrefs
 import app.vela.ui.SatelliteLayer
@@ -85,9 +86,10 @@ import kotlin.math.roundToInt
 
 /**
  * The browse map's top-right layers button and the panel it opens (issue #782): picture tiles in
- * three groups, Map type (the five looks and satellite, one chosen), Map details (traffic, transit
- * lines, terrain, 3D buildings, each on or off) and Place icons (Vela data, Google or both), then
- * the Google-free switch. The tiles flip the same holders Settings does, so the two stay in sync.
+ * four groups, Map type (the five looks and satellite, one chosen), Map colors, Map details
+ * (traffic, transit lines, terrain, 3D buildings, each on or off) and Place icons (Vela data,
+ * Google or both), then the Google-free switch. The tiles flip the same holders Settings does, so
+ * the two stay in sync.
  * One call from MapScreen, which has no room for more (see the size notes there) and keeps only
  * the gate that decides when the button shows.
  */
@@ -258,6 +260,25 @@ private fun mapTypeTiles(firstTile: FocusRequester?, onSatellite: () -> Unit): L
 }
 
 @Composable
+private fun mapColorTiles(): List<Tile> {
+    val ctx = LocalContext.current
+    val selected = MapColors.current()
+    val options = listOf(
+        MapColors.MODERN to R.string.settings_map_colors_modern,
+        MapColors.CLASSIC to R.string.settings_map_colors_classic,
+        MapColors.CONTRAST to R.string.settings_map_colors_contrast,
+        MapColors.WORLD to R.string.settings_map_colors_world,
+    )
+    return options.map { (id, label) ->
+        Tile(
+            label = stringResource(label),
+            on = selected == id,
+            onClick = { MapColors.set(ctx, id) },
+        ) { MapColorSwatch(id) }
+    }
+}
+
+@Composable
 private fun trafficTile(): Tile {
     val ctx = LocalContext.current
     return Tile(stringResource(R.string.map_layers_traffic), Traffic.on.value, { Traffic.set(ctx, !Traffic.on.value) }) {
@@ -282,6 +303,10 @@ private fun LayersPanel(vm: MapViewModel, onClose: () -> Unit) {
     Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
         GroupTitle(stringResource(R.string.map_layers_type))
         TileRows(mapTypeTiles(firstTile, vm::onSatelliteToggled))
+        if (MapLook.style.value.painted) {
+            GroupTitle(stringResource(R.string.settings_map_colors))
+            TileRows(mapColorTiles())
+        }
         GroupTitle(stringResource(R.string.map_layers_details))
         TileRows(
             listOf(
@@ -462,9 +487,8 @@ private fun GlyphDisc(icon: ImageVector, on: Boolean) {
     }
 }
 
-/** The colors a look's swatch is drawn from: its land, water, park, buildings, and a minor and a
- *  major road, each with the casing the look draws under it (none where the look has none). */
-private class LookPalette(
+/** The colors a swatch is drawn from: land, water, park, buildings and two road tiers. */
+private data class LookPalette(
     val land: Color,
     val water: Color,
     val park: Color,
@@ -475,8 +499,7 @@ private class LookPalette(
     val majorCasing: Color? = null,
 )
 
-// The Vela look is the palette `applyLight`, `applyDark` and `applyAmoled` paint over Liberty
-// (VelaMapView); the other four are the colors in OpenFreeMap's style files as served.
+// The Vela look swatches follow MapColors and map mode; the other four are OpenFreeMap styles.
 private val VELA_LIGHT = LookPalette(
     land = Color(0xFFF8F7F7), water = Color(0xFF90DAEE), park = Color(0xFFD3F8E1), building = Color(0xFFE8E9ED),
     minor = Color(0xFFAAB9C9), major = Color(0xFF8AA4C0),
@@ -489,6 +512,27 @@ private val VELA_AMOLED = LookPalette(
     land = Color(0xFF000000), water = Color(0xFF04080C), park = Color(0xFF050E0A), building = Color(0xFF111418),
     minor = Color(0xFF1A1D22), major = Color(0xFF22262C),
 )
+private val VELA_CLASSIC_LIGHT = LookPalette(
+    land = Color(0xFFF2F1EE), water = Color(0xFF90DAEE), park = Color(0xFFCFECCD), building = Color(0xFFDDE1E7),
+    minor = Color(0xFFFFFFFF), minorCasing = Color(0xFFF2F1EE), major = Color(0xFFF9D27A), majorCasing = Color(0xFFF0B85A),
+)
+private val VELA_CLASSIC_DARK = LookPalette(
+    land = Color(0xFF2B2F36), water = Color(0xFF2F4A63), park = Color(0xFF2C4A34), building = Color(0xFF383D45),
+    minor = Color(0xFF565B64), minorCasing = Color(0xFF2B2F36), major = Color(0xFF9C7F4F), majorCasing = Color(0xFF2B2F36),
+)
+private val VELA_CONTRAST_DARK = LookPalette(
+    land = Color(0xFF293A4C), water = Color(0xFF1D2A3A), park = Color(0xFF22413F), building = Color(0xFF445976),
+    minor = Color(0xFF7E7A60), minorCasing = Color(0xFF293A4C), major = Color(0xFF9DB1CB), majorCasing = Color(0xFF293A4C),
+)
+private val VELA_WORLD_LIGHT = LookPalette(
+    land = Color(0xFFDCEBF2), water = Color(0xFFBCE0F5), park = Color(0xFFCBE3E0), building = Color(0xFFC8DCE8),
+    minor = Color(0xFF5C95C4), minorCasing = Color(0xFFEBF5FA), major = Color(0xFF48CAE4), majorCasing = Color(0xFF0077B6),
+)
+private val VELA_WORLD_DARK = LookPalette(
+    land = Color(0xFF102438), water = Color(0xFF08121E), park = Color(0xFF0F2B33), building = Color(0xFF0D1D2E),
+    minor = Color(0xFF2B7BB9), minorCasing = Color(0xFF102438), major = Color(0xFF5CE1E6), majorCasing = Color(0xFF1A4B75),
+)
+private val VELA_WORLD_AMOLED = VELA_WORLD_DARK.copy(water = Color(0xFF000000))
 private val BRIGHT = LookPalette(
     land = Color(0xFFF8F4F0), water = Color(0xFFAECFE2), park = Color(0xFFD8E8C8), building = Color(0xFFF2EAE2),
     minor = Color(0xFFFFFFFF), minorCasing = Color(0xFFCFCDCA), major = Color(0xFFFFEEAA), majorCasing = Color(0xFFE9AC77),
@@ -506,17 +550,38 @@ private val DARK = LookPalette(
     minor = Color(0xFF2A2A2A), major = Color(0xFF121212), majorCasing = Color(0xFF3C3C3C),
 )
 
-/** A look's swatch: its land with a water patch, a park patch, two buildings and three roads in
- *  that look's own colors, drawn here rather than loaded. The Vela look follows the map's theme. */
+/** A look's swatch: its land with water, a park, buildings and roads. The Vela look follows its
+ *  selected color set and the map's mode. */
 @Composable
 private fun LookSwatch(look: MapStyle) {
     val palette = when (look) {
-        MapStyle.LIBERTY -> if (isMapAmoled()) VELA_AMOLED else if (isMapDark()) VELA_DARK else VELA_LIGHT
+        MapStyle.LIBERTY -> mapColorPalette(MapColors.current())
         MapStyle.BRIGHT -> BRIGHT
         MapStyle.POSITRON -> POSITRON
         MapStyle.FIORD -> FIORD
         MapStyle.DARK -> DARK
     }
+    PaletteSwatch(palette)
+}
+
+@Composable
+private fun MapColorSwatch(id: String) {
+    PaletteSwatch(mapColorPalette(id))
+}
+
+@Composable
+private fun mapColorPalette(id: String): LookPalette {
+    val palette = when (id) {
+        MapColors.WORLD -> if (isMapAmoled()) VELA_WORLD_AMOLED else if (isMapDark()) VELA_WORLD_DARK else VELA_WORLD_LIGHT
+        MapColors.CLASSIC -> if (isMapAmoled()) VELA_AMOLED else if (isMapDark()) VELA_CLASSIC_DARK else VELA_CLASSIC_LIGHT
+        MapColors.CONTRAST -> if (isMapAmoled()) VELA_AMOLED else if (isMapDark()) VELA_CONTRAST_DARK else VELA_LIGHT
+        else -> if (isMapAmoled()) VELA_AMOLED else if (isMapDark()) VELA_DARK else VELA_LIGHT
+    }
+    return palette
+}
+
+@Composable
+private fun PaletteSwatch(palette: LookPalette) {
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height

@@ -692,7 +692,7 @@ class NavReplayTest {
     }
 
     /** The diff/flagging logic itself — the heuristics that turn raw measurements into "this turn's
-     *  guidance disagreed with the blue line". Tested directly (the robust engine won't emit these
+     *  guidance disagreed with the route line". Tested directly (the robust engine won't emit these
      *  on a synthetic clean route, but a real Google-data glitch can). */
     @Test
     fun flagsTheGuidanceBugsButNotACleanTurn() {
@@ -754,7 +754,7 @@ class NavReplayTest {
     /**
      * On-demand harness for a REAL shared travel log. Point it at a trip CSV exported from the
      * phone and it prints the per-maneuver audit plus the spoken-line timeline (where along the
-     * route each voice cue fired) — the concrete "how the cards/voice differ from the blue line".
+     * route each voice cue fired) — the concrete "how the cards/voice differ from the route line".
      *
      *   ./gradlew :core:testDebugUnitTest --tests '*auditSharedTripLog' -DvelaTrip=/abs/path/trip.csv --info
      *

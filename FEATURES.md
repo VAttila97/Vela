@@ -268,9 +268,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   left as Google Maps does: a shade runs across the button that acts when it runs out, Switch on
   a faster route that will be taken, otherwise Dismiss.
 - The route line is colored by congestion, and the colors ahead follow each traffic re-check
-  during a drive. Near the car a jam stays until two re-checks in a row leave it out and eases a
-  level at a time, so the line under you does not flicker. "Road behind you" keeps the driven
-  part in gray.
+  during a drive. Free-flowing stretches are neon green. Near the car a jam stays until two
+  re-checks in a row leave it out and eases a level at a time, so the line under you does not
+  flicker. "Road behind you" keeps the driven part in gray.
 - The route line curves through a turn the way a car does instead of folding at the corner.
 - The route line is drawn down the middle of the map's roads, where Google's own line would sit a
   lane to one side.
@@ -305,8 +305,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - An overview button fits the rest of the route, and Re-center returns to the drive.
 - The compass switches heading-up and north-up. "Start drives north-up" sets the default, and
   "Keep north up" holds every drive north-up.
-- "Navigation icon" is an arrow, a car, a UFO, a pirate ship or a rubber duck, with "Arrow size" and
-  "Arrow colors". Tapping the arrow while navigating changes it on the spot.
+- "Navigation icon" is an arrow, a car, a triangle, a UFO, a pirate ship or a rubber duck, with
+  "Arrow size" and "Arrow colors". Tapping it while navigating changes it on the spot.
 - "Vibrate on turns", "Keep screen on while navigating" and "Ask before ending navigation".
 - A running drive shows over the lock screen, so the power button wakes the phone to the route.
   "Show the drive on the lock screen" turns that off.
@@ -519,8 +519,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Map" sets the map light, dark, AMOLED black or "Day and night" apart from the app, so a dark app can sit
   over a map that follows the sun. "Map look" picks the basemap style: the Vela look on
   OpenFreeMap Liberty, or OpenFreeMap's Bright, Positron, Fiord or Black (its Dark style) as
-  served, on the same tiles. "Map colors" is Modern, Classic or Contrast (a night palette with
-  warm streets on slate; Modern by day), for the Vela look.
+  served, on the same tiles. "Map colors" is Modern, Classic, Contrast (warm streets on slate at
+  night; Modern by day) or NFS World (blue tactical colors by day and night), for the Vela look.
+  Choose them in Appearance or the map's Layers panel.
 - "Material You colors" tints buttons and accents from your wallpaper. With "AMOLED black" the
   backgrounds stay black.
 - "Font" offers Google Sans Flex, Vazirmatn, the system font or your own font file. "Interface size" scales the
@@ -566,8 +567,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - With no internet, the car map draws a downloaded region, as the phone's map does.
 - The car map changes with the map look picked on the phone, while connected too.
 - The car map's route line runs down the middle of the road, the phone's drawn line.
-- The car, UFO, pirate ship and duck icons stand on the car map's tilted road in 3D, as on the
-  phone; the plain arrow lies flat on it.
+- The car, triangle, UFO, pirate ship and duck icons stand on the car map's tilted road in 3D, as
+  on the phone; the plain arrow lies flat on it.
 - On the car map the line ends at the arrow and the rest of the road keeps its traffic color. The
   road already driven disappears, or stays gray with "Road behind you" on, as on the phone.
 - Buttons for the voice and end over the map, plus recenter and overview; pause and the search

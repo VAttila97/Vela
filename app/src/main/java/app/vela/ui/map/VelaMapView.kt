@@ -121,7 +121,7 @@ private fun altRouteEdgeGap(f: Double = routeLineScale()): Expression = realWidt
 private const val ROUTE_DASH_LAYER = "vela-route-dash"
 private const val ROUTE_DOT_IMG = "vela-route-dot"
 private const val ROUTE_DOT_SRC = "vela-route-dot-src"
-// The dots already walked or ridden past, gray, drawn over their blue ones (grayPassedDots).
+// The dots already walked or ridden past, gray, drawn over their green ones (grayPassedDots).
 private const val ROUTE_DASH_PAST_LAYER = "vela-route-dash-past"
 private const val ROUTE_DOT_PAST_IMG = "vela-route-dot-past"
 private const val ROUTE_DOT_PAST_SRC = "vela-route-dot-past-src"
@@ -131,7 +131,7 @@ private const val ROUTE_DOT_PAST_SRC = "vela-route-dot-past-src"
 private const val ROUTE_DOT_SPACING_PX = 17.0
 // The AHEAD half of the nav route. During nav the driven/ahead cut is a GEOMETRY split, not a
 // gradient stop: MapLibre rasterizes line-gradient into a 256×1 LINEAR-filtered texture, so a
-// "hard" step() cut renders as a gray→blue fade of routeLength/256 meters (~39 m on a 10 km
+// "hard" step() cut renders as a gray→green fade of routeLength/256 meters (~39 m on a 10 km
 // route — the "gradient appears if we zoom in" bug) with the center quantized to the nearest
 // texel. Geometry is pixel-exact at any zoom/length: ROUTE_LAYER shows the full line in
 // traversed gray underneath; this layer draws the REMAINING suffix from the puck forward
@@ -2114,15 +2114,20 @@ fun VelaMapView(
         // style and re-runs this effect; reading classic() here picks up the new palette.
         val classic = app.vela.ui.MapColors.classic()
         val contrast = app.vela.ui.MapColors.contrast()
+        val world = app.vela.ui.MapColors.world()
         val fill = when {
             classic && darkTheme -> "#383d45" // == applyClassicDark building
             classic -> "#dde1e7"              // == applyClassicLight building
+            world && darkTheme -> WORLD_DARK_BUILDING
+            world -> WORLD_LIGHT_BUILDING
             contrast && darkTheme -> CONTRAST_DARK.building
             darkTheme -> MODERN_DARK.building
             else -> "#e2e3e9"                 // == applyLight building
         }
         val line = when {
             classic && darkTheme -> "#464c56"
+            world && darkTheme -> WORLD_DARK_BUILDING_LINE
+            world -> WORLD_LIGHT_BUILDING_LINE
             contrast && darkTheme -> CONTRAST_DARK.buildingLine
             darkTheme -> MODERN_DARK.buildingLine
             else -> "#c4c9d1" // classic-light + modern-light share this outline
@@ -5647,7 +5652,7 @@ fun VelaMapView(
         // 0 unless we're navigating and on the line.
         // Hold the last fraction while the puck is re-engaging: a route swap (the heal that follows
         // a degraded re-check, a reroute) drops `engaged` for a moment, and falling to 0 redrew the
-        // WHOLE line as un-driven for a frame or two - the periodic blue flash (user 2026-09-17).
+        // WHOLE line as un-driven for a frame or two - the periodic free-flow-color flash (user 2026-09-17).
         // A fraction may only be held for the SAME line: a reroute builds a fresh route from where
         // we are, where 0 is the truth, and inheriting the old fraction would gray most of it out.
         val progressKey = routePolyline.lastOrNull()?.let { "${routePolyline.size}:${it.lat},${it.lng}" }
@@ -6493,10 +6498,18 @@ fun VelaMapView(
             // The land color of the palette in use, so the veil reads as the map dimming and not
             // as a flash of another color: black on AMOLED and over imagery, slate on classic dark.
             val classic = app.vela.ui.MapColors.classic()
+            val world = app.vela.ui.MapColors.world()
             val land = when {
                 amoled || satelliteOn -> 0xFF000000
-                darkTheme -> if (classic) 0xFF2B2F36 else if (app.vela.ui.MapColors.contrast()) 0xFF293A4C else 0xFF162640
-                else -> if (classic) 0xFFF2F1EE else 0xFFF8F7F7
+                darkTheme -> when {
+                    world -> 0xFF102438
+                    classic -> 0xFF2B2F36
+                    app.vela.ui.MapColors.contrast() -> 0xFF293A4C
+                    else -> 0xFF162640
+                }
+                world -> 0xFFDCEBF2
+                classic -> 0xFFF2F1EE
+                else -> 0xFFF8F7F7
             }
             if (a > 0f) drawRect(androidx.compose.ui.graphics.Color(land), alpha = a)
         },
@@ -6509,8 +6522,8 @@ fun VelaMapView(
         PuckModels.forShape(app.vela.ui.PuckStyle.shape.value, app.vela.ui.PuckStyle.carColor.value)
     } else null
     if (puckOverlayOn.value && puckMesh != null) {
-        // The car, UFO, ship and duck are 3D models drawn from the camera's own tilt and the
-        // heading each frame (both read in the draw phase, so no recomposition per frame).
+        // The car, triangle, UFO, ship and duck are 3D models drawn from the camera's own tilt and
+        // the heading each frame (both read in the draw phase, so no recomposition per frame).
         val sizePx = (202 * app.vela.ui.PuckStyle.phoneScale()).toInt()
         androidx.compose.foundation.Canvas(
             Modifier
@@ -6739,7 +6752,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         // Insert the route line BELOW the basemap's first label layer (Google-style) so road
         // names and POI text stay legible *on top* of it, instead of being painted over.
         val routeLine = LineLayer(ROUTE_LAYER, ROUTE_SRC).withProperties(
-            PropertyFactory.lineColor("#1F6FEB"),
+            PropertyFactory.lineColor(app.vela.ui.RouteLineColor.FREE_FLOW),
             // Zoom-scaled like Google's stripe (user 2026-07-15: "the blue stripe looks bigger
             // in Google") - a constant 6 px reads THIN at nav zooms (17-18.5) where Google
             // draws it fat over the road. Browse zooms barely change.
@@ -6787,7 +6800,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
             PropertyFactory.visibility(Property.NONE),
         )
         style.place(routeDash, routeSlot)
-        // The dots behind the traveler, on a source of their own over the blue ones: only the few
+        // The dots behind the traveler, on a source of their own over the green ones: only the few
         // passed since the last fix change, and the blue set is not uploaded again for them.
         if (style.getImage(ROUTE_DOT_PAST_IMG) == null) style.addImage(ROUTE_DOT_PAST_IMG, routeDotBitmap(ROUTE_DRIVEN))
         style.addSource(GeoJsonSource(ROUTE_DOT_PAST_SRC))
@@ -6803,7 +6816,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         // label anchor, so it draws ON TOP of the full (traversed-gray) line during nav.
         style.addSource(GeoJsonSource(ROUTE_AHEAD_SRC, GeoJsonOptions().withLineMetrics(true)))
         val routeAhead = LineLayer(ROUTE_AHEAD_LAYER, ROUTE_AHEAD_SRC).withProperties(
-            PropertyFactory.lineColor("#1F6FEB"),
+            PropertyFactory.lineColor(app.vela.ui.RouteLineColor.FREE_FLOW),
             PropertyFactory.lineWidth(routeWidth()),
             PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
             PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
@@ -6813,7 +6826,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         // The far-tail twin (AUDIT FIX 9): identical paint, uploaded once per window advance.
         style.addSource(GeoJsonSource(ROUTE_TAIL_SRC, GeoJsonOptions().withLineMetrics(true)))
         val routeTail = LineLayer(ROUTE_TAIL_LAYER, ROUTE_TAIL_SRC).withProperties(
-            PropertyFactory.lineColor("#1F6FEB"),
+            PropertyFactory.lineColor(app.vela.ui.RouteLineColor.FREE_FLOW),
             PropertyFactory.lineWidth(routeWidth()),
             PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
             PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
@@ -6824,7 +6837,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         // the ahead line gray and owns the seam under the arrow; its per-frame change is paint only).
         style.addSource(GeoJsonSource(ROUTE_CUT_SRC, GeoJsonOptions().withLineMetrics(true)))
         val routeCut = LineLayer(ROUTE_CUT_LAYER, ROUTE_CUT_SRC).withProperties(
-            PropertyFactory.lineColor("#1F6FEB"),
+            PropertyFactory.lineColor(app.vela.ui.RouteLineColor.FREE_FLOW),
             PropertyFactory.lineWidth(routeWidth()),
             PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
             PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
@@ -6836,7 +6849,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         fun twin(src: String, id: String) = run {
             style.addSource(GeoJsonSource(src, GeoJsonOptions().withLineMetrics(true)))
             LineLayer(id, src).withProperties(
-                PropertyFactory.lineColor("#1F6FEB"),
+                PropertyFactory.lineColor(app.vela.ui.RouteLineColor.FREE_FLOW),
                 PropertyFactory.lineWidth(routeWidth()),
                 PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                 PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
@@ -7150,7 +7163,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         )
         // The VISIBLE controls draw ABOVE the route lines and the bridge geometry but BELOW the
         // basemap text and every Vela POI layer. They used to sit at the very BOTTOM of the
-        // symbol stack (under the bridges and both blue lines), so the route stripe painted
+        // symbol stack (under the bridges and both route lines), so the route stripe painted
         // straight over the lights and stop signs along the drive - the icons that matter most
         // in nav were the most covered (user 2026-07-15; Google draws its signals ON the route
         // line). Street names can't be stomped by the move: the CLAIM twin below already places
@@ -7576,7 +7589,7 @@ private const val NAV_XLABEL_OFFSET_M = 35.0
 private val NAV_XLABEL_OFFSETS = doubleArrayOf(1.0, 1.4, 1.8, 2.4, 3.0)
 // CLEARANCE IS MEASURED TO THE BUBBLE'S ANCHOR, WHICH IS THE TIP OF ITS TAIL - the chip body sits
 // above that point and is far wider than it, so the gap on screen is always smaller than the number
-// here, and more so with the camera tilted. 30 m measured clear still drew chips over the blue line
+// here, and more so with the camera tilted. 30 m measured clear still drew chips over the route line
 // (user drive 2026-09-19). These are deliberately a walk-back and not a reset: the callouts were
 // moved close to the route on purpose in 2026-09-16, because line-center placement had been putting
 // them a block away, and the fix for overlap is a few more meters, not the old behavior.
@@ -8636,7 +8649,7 @@ private fun ensureNavRoadLabels(style: Style, on: Boolean, dark: Boolean, densit
 }
 
 // Turn arrows on the route (issue #804): a short white arrow with a thin dark edge through each
-// turn ahead, inside the blue line, as Google draws it. Read from the TurnArrows holder, so
+// turn ahead, inside the route line, as Google draws it. Read from the TurnArrows holder, so
 // MapScreen carries no parameter for it.
 private const val TURN_ARROW_SRC = "vela-turn-arrows-src"
 private const val TURN_ARROW_CASING_LAYER = MapLayerOrder.TURN_ARROWS_CASING
@@ -8645,8 +8658,8 @@ private const val TURN_ARROW_HEAD_CASING_LAYER = "vela-turn-arrows-head-casing"
 private const val TURN_ARROW_HEAD_LAYER = "vela-turn-arrows-head"
 private const val TURN_ARROW_HEAD_CASING_IMG = "vela-turn-arrow-head-casing"
 private const val TURN_ARROW_HEAD_IMG = "vela-turn-arrow-head-fill"
-// The arrow's width as shares of the blue line's at every zoom: its dark edge spans 72% and its
-// white 54%, so it sits inside the stripe with blue showing each side, as Google's does. Before,
+// The arrow's width as shares of the route line's at every zoom: its dark edge spans 72% and its
+// white 54%, so it sits inside the stripe with color showing each side, as Google's does. Before,
 // a fixed 10 to 24 dp curve ran wider than the stripe from about z15 to z17.
 private const val TURN_ARROW_CASING_OF_ROUTE = 0.72
 private const val TURN_ARROW_BODY_OF_ROUTE = 0.54
@@ -9920,7 +9933,7 @@ private fun syncOnewayTwins(style: StyleLayers) {
  */
 private fun widenStreets(style: StyleLayers) {
     val scale = roadWidthScale()
-    val edges = roadEdgesOn() && !app.vela.ui.MapColors.classic()
+    val edges = roadEdgesOn() && !app.vela.ui.MapColors.classic() && !app.vela.ui.MapColors.world()
     val oneway = Expression.neq(Expression.coalesce(Expression.get("oneway"), Expression.literal(0)), Expression.literal(0))
     runCatching {
         for (cls in RoadWidths.BASE.keys) {
@@ -9992,20 +10005,36 @@ private fun applyRoadEdges(style: StyleLayers, dark: Boolean) {
 }
 
 /** The per-theme colors of Vela's own symbol and dot layers, on every look. */
-private fun applyVelaLayerColors(style: StyleLayers, dark: Boolean, amoled: Boolean) {
+private fun applyVelaLayerColors(style: StyleLayers, dark: Boolean, amoled: Boolean, world: Boolean = false) {
+    val halo = when {
+        world && (dark || amoled) -> "#071019"
+        world -> "#FFFFFF"
+        amoled -> "#000000"
+        dark -> "#11161C"
+        else -> "#FFFFFF"
+    }
+    val land = when {
+        world && (dark || amoled) -> WORLD_DARK_LAND
+        world -> WORLD_LIGHT_LAND
+        amoled -> "#000000"
+        dark -> "#162640"
+        else -> "#f8f7f7"
+    }
     // Ambient Google-POI labels match the ICON's category color, Google-style: saturated in light,
     // pastel tints in dark (see PoiIcons.labelColor). Search-result pins stay plain (Google does too).
     (style.getLayer(AMBIENT_LAYER) as? SymbolLayer)?.setProperties(
         PropertyFactory.textColor(PoiIcons.ambientLabelColor(dark || amoled)),
-        PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+        PropertyFactory.textHaloColor(halo),
     )
     style.layers.filter { it.id.startsWith("vela-places-") }.forEach { l ->
         (l as? SymbolLayer)?.setProperties(
             PropertyFactory.textColor(PoiIcons.ambientLabelColor(dark || amoled)),
-            PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+            PropertyFactory.textHaloColor(halo),
         )
         (l as? CircleLayer)?.setProperties(
-            PropertyFactory.circleStrokeColor(if (amoled) "#000000" else if (dark) "#162640" else "#f8f7f7"),
+            PropertyFactory.circleStrokeColor(
+                if (world) land else if (amoled) "#000000" else if (dark) "#162640" else "#f8f7f7",
+            ),
         )
     }
     // Canonical GTFS stop names take the TRANSIT category color per theme - blue in light,
@@ -10015,18 +10044,203 @@ private fun applyVelaLayerColors(style: StyleLayers, dark: Boolean, amoled: Bool
     listOf(TRANSIT_STOPS_LAYER, OSM_STATIONS_LAYER).forEach { id ->
         (style.getLayer(id) as? SymbolLayer)?.setProperties(
             PropertyFactory.textColor(PoiIcons.labelColorFor("transit", dark || amoled)),
-            PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+            PropertyFactory.textHaloColor(halo),
         )
     }
     // Search-result labels stay NEUTRAL ink - Google doesn't category-tint result labels the
     // way it tints ambient POI labels (the red pin is the result signal, not the text color).
     (style.getLayer(MARKERS_LAYER) as? SymbolLayer)?.setProperties(
-        PropertyFactory.textColor(if (dark || amoled) "#E8EAED" else "#3C4043"),
-        PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+        PropertyFactory.textColor(
+            when {
+                world && (dark || amoled) -> WORLD_DARK_LABEL
+                world -> WORLD_LIGHT_LABEL
+                dark || amoled -> "#E8EAED"
+                else -> "#3C4043"
+            },
+        ),
+        PropertyFactory.textHaloColor(halo),
     )
     // The mini-dot tier wears a land-colored ring so dots read as crisp beads per theme.
     (style.getLayer(AMBIENT_DOT_LAYER) as? CircleLayer)?.setProperties(
-        PropertyFactory.circleStrokeColor(if (dark) "#162640" else "#f8f7f7"),
+        PropertyFactory.circleStrokeColor(if (world) land else if (dark) "#162640" else "#f8f7f7"),
+    )
+}
+
+internal const val WORLD_DARK_LAND = "#102438"
+internal const val WORLD_DARK_BUILDING = "#0D1D2E"
+internal const val WORLD_DARK_BUILDING_LINE = "#17334A"
+internal const val WORLD_DARK_LABEL = "#E6F7FF"
+internal const val WORLD_LIGHT_LAND = "#DCEBF2"
+internal const val WORLD_LIGHT_BUILDING = "#C8DCE8"
+internal const val WORLD_LIGHT_BUILDING_LINE = "#B2CBDA"
+internal const val WORLD_LIGHT_LABEL = "#0A192F"
+
+private fun applyWorldRoadLabels(style: StyleLayers) {
+    listOf("highway-name-path", "highway-name-minor", "highway-name-major").forEach {
+        style.getLayer(it)?.setProperties(
+            PropertyFactory.textField(roadLabelTextField()),
+            PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
+        )
+    }
+}
+
+private fun applyWorld(style: StyleLayers, dark: Boolean, amoled: Boolean) {
+    if (dark || amoled) applyWorldDark(style, amoled) else applyWorldLight(style)
+}
+
+private fun applyWorldDark(style: StyleLayers, amoled: Boolean) {
+    val land = WORLD_DARK_LAND
+    val background = if (amoled) "#000000" else "#060E17"
+    val water = if (amoled) "#000000" else "#08121E"
+    style.getLayer("background")?.setProperties(PropertyFactory.backgroundColor(background))
+    style.getLayer("water")?.setProperties(PropertyFactory.fillColor(water))
+    style.getLayer("waterway_river")?.setProperties(PropertyFactory.lineColor(water))
+    style.getLayer("waterway_other")?.setProperties(PropertyFactory.lineColor(water))
+    style.getLayer("park")?.setProperties(PropertyFactory.fillColor("#0F2B33"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("landcover_grass")?.setProperties(PropertyFactory.fillColor("#0F2B33"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("landcover_wood")?.setProperties(PropertyFactory.fillColor("#0F2B33"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("building")?.setProperties(
+        PropertyFactory.fillColor(WORLD_DARK_BUILDING),
+        PropertyFactory.fillOutlineColor(WORLD_DARK_BUILDING_LINE),
+    )
+    style.getLayer("building")?.setMinZoom(16f)
+    style.getLayer("building")?.setMaxZoom(24f)
+    style.getLayer("building-3d")?.setProperties(
+        PropertyFactory.fillExtrusionColor(WORLD_DARK_BUILDING),
+        PropertyFactory.fillExtrusionOpacity(1f),
+    )
+    applyBuilding3dGeometry(style)
+    val greens = setOf("park", "landcover_grass", "landcover_wood", "landuse_pitch", "landuse_track")
+    style.layers.forEach { layer ->
+        when {
+            layer is SymbolLayer -> layer.setProperties(
+                PropertyFactory.textColor(WORLD_DARK_LABEL),
+                PropertyFactory.textHaloColor("#071019"),
+                PropertyFactory.textHaloWidth(if (layer.id.startsWith("highway-name")) 1.9f else 1.1f),
+            )
+            layer is FillLayer && layer.id !in greens &&
+                (layer.id.startsWith("landuse") || layer.id.startsWith("landcover")) ->
+                layer.setProperties(PropertyFactory.fillColor(land), PropertyFactory.fillOpacity(1f))
+        }
+    }
+    applyWorldRoadLabels(style)
+    style.getLayer("vela-wetland")?.setProperties(PropertyFactory.fillColor("#0F2B33"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("vela-plaza")?.setProperties(PropertyFactory.fillColor("#0D1D2E"))
+    style.getLayer("vela-commercial")?.setProperties(PropertyFactory.fillColor(land), PropertyFactory.fillOpacity(1f))
+    style.getLayer("vela-pitch")?.setProperties(PropertyFactory.fillColor("#0F2B33"), PropertyFactory.fillOpacity(1f))
+    listOf("landuse_pitch", "landuse_track").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.fillColor("#0F2B33"), PropertyFactory.fillOpacity(1f))
+    }
+    style.getLayer("vela-trails")?.setProperties(PropertyFactory.lineColor("#69CFA2"))
+    style.getLayer("vela-bikeroutes")?.setProperties(PropertyFactory.lineColor("#67D9E8"))
+    style.getLayer("aeroway_fill")?.setProperties(PropertyFactory.fillColor("#0D1D2E"), PropertyFactory.fillOpacity(1f))
+    listOf("aeroway_runway", "aeroway_taxiway").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#2B7BB9"))
+    }
+    listOf("road_minor", "road_link", "bridge_street", "bridge_link", "tunnel_minor", "tunnel_street",
+        "tunnel_link", "road_service_track", "bridge_service_track", "tunnel_service_track").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#2B7BB9"))
+    }
+    listOf("road_secondary_tertiary", "bridge_secondary_tertiary", "tunnel_secondary_tertiary").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#3FA0E8"))
+    }
+    listOf("road_trunk_primary", "bridge_trunk_primary", "tunnel_trunk_primary",
+        "road_motorway", "road_motorway_link", "bridge_motorway", "bridge_motorway_link",
+        "tunnel_motorway", "tunnel_motorway_link").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#5CE1E6"))
+    }
+    listOf("road_minor_casing", "road_link_casing", "road_service_track_casing", "bridge_street_casing",
+        "bridge_link_casing", "bridge_service_track_casing", "tunnel_minor_casing", "tunnel_street_casing",
+        "tunnel_link_casing", "tunnel_service_track_casing", "road_secondary_tertiary_casing",
+        "bridge_secondary_tertiary_casing", "tunnel_secondary_tertiary_casing").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor(land))
+    }
+    listOf("road_trunk_primary_casing", "road_motorway_casing", "road_motorway_link_casing",
+        "bridge_trunk_primary_casing", "bridge_motorway_casing", "bridge_motorway_link_casing",
+        "tunnel_trunk_primary_casing", "tunnel_motorway_casing", "tunnel_motorway_link_casing").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#1A4B75"))
+    }
+    style.getLayer(HILLSHADE_LAYER)?.setProperties(
+        PropertyFactory.hillshadeExaggeration(0.35f),
+        PropertyFactory.hillshadeShadowColor(arrayOf("#0B1C2A")),
+        PropertyFactory.hillshadeHighlightColor(arrayOf("#173C4C")),
+        PropertyFactory.hillshadeAccentColor("#0B1C2A"),
+    )
+}
+
+private fun applyWorldLight(style: StyleLayers) {
+    val land = WORLD_LIGHT_LAND
+    style.getLayer("background")?.setProperties(PropertyFactory.backgroundColor("#EBF5FA"))
+    style.getLayer("water")?.setProperties(PropertyFactory.fillColor("#BCE0F5"))
+    style.getLayer("waterway_river")?.setProperties(PropertyFactory.lineColor("#BCE0F5"))
+    style.getLayer("waterway_other")?.setProperties(PropertyFactory.lineColor("#BCE0F5"))
+    style.getLayer("park")?.setProperties(PropertyFactory.fillColor("#CBE3E0"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("landcover_grass")?.setProperties(PropertyFactory.fillColor("#CBE3E0"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("landcover_wood")?.setProperties(PropertyFactory.fillColor("#CBE3E0"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("building")?.setProperties(
+        PropertyFactory.fillColor(WORLD_LIGHT_BUILDING),
+        PropertyFactory.fillOutlineColor(WORLD_LIGHT_BUILDING_LINE),
+    )
+    style.getLayer("building")?.setMinZoom(16f)
+    style.getLayer("building")?.setMaxZoom(24f)
+    style.getLayer("building-3d")?.setProperties(
+        PropertyFactory.fillExtrusionColor(WORLD_LIGHT_BUILDING),
+        PropertyFactory.fillExtrusionOpacity(1f),
+    )
+    applyBuilding3dGeometry(style)
+    val greens = setOf("park", "landcover_grass", "landcover_wood", "landuse_pitch", "landuse_track")
+    style.layers.forEach { layer ->
+        when {
+            layer is SymbolLayer -> layer.setProperties(
+                PropertyFactory.textColor(WORLD_LIGHT_LABEL),
+                PropertyFactory.textHaloColor("#FFFFFF"),
+                PropertyFactory.textHaloWidth(if (layer.id.startsWith("highway-name")) 1.9f else 1.1f),
+            )
+            layer is FillLayer && layer.id !in greens &&
+                (layer.id.startsWith("landuse") || layer.id.startsWith("landcover")) ->
+                layer.setProperties(PropertyFactory.fillColor(land), PropertyFactory.fillOpacity(1f))
+        }
+    }
+    applyWorldRoadLabels(style)
+    style.getLayer("vela-wetland")?.setProperties(PropertyFactory.fillColor("#CBE3E0"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("vela-plaza")?.setProperties(PropertyFactory.fillColor("#C8DCE8"))
+    style.getLayer("vela-commercial")?.setProperties(PropertyFactory.fillColor(land), PropertyFactory.fillOpacity(1f))
+    style.getLayer("vela-pitch")?.setProperties(PropertyFactory.fillColor("#B8DCD4"), PropertyFactory.fillOpacity(1f))
+    listOf("landuse_pitch", "landuse_track").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.fillColor("#B8DCD4"), PropertyFactory.fillOpacity(1f))
+    }
+    style.getLayer("vela-trails")?.setProperties(PropertyFactory.lineColor("#4F9B8C"))
+    style.getLayer("vela-bikeroutes")?.setProperties(PropertyFactory.lineColor("#276B89"))
+    style.getLayer("aeroway_fill")?.setProperties(PropertyFactory.fillColor(WORLD_LIGHT_BUILDING), PropertyFactory.fillOpacity(1f))
+    listOf("aeroway_runway", "aeroway_taxiway").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#5C95C4"))
+    }
+    listOf("road_minor", "road_link", "bridge_street", "bridge_link", "tunnel_minor", "tunnel_street",
+        "tunnel_link", "road_service_track", "bridge_service_track", "tunnel_service_track",
+        "road_secondary_tertiary", "bridge_secondary_tertiary", "tunnel_secondary_tertiary").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#5C95C4"))
+    }
+    listOf("road_trunk_primary", "bridge_trunk_primary", "tunnel_trunk_primary",
+        "road_motorway", "road_motorway_link", "bridge_motorway", "bridge_motorway_link",
+        "tunnel_motorway", "tunnel_motorway_link").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#48CAE4"))
+    }
+    listOf("road_minor_casing", "road_link_casing", "road_service_track_casing", "bridge_street_casing",
+        "bridge_link_casing", "bridge_service_track_casing", "tunnel_minor_casing", "tunnel_street_casing",
+        "tunnel_link_casing", "tunnel_service_track_casing", "road_secondary_tertiary_casing",
+        "bridge_secondary_tertiary_casing", "tunnel_secondary_tertiary_casing").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#EBF5FA"))
+    }
+    listOf("road_trunk_primary_casing", "road_motorway_casing", "road_motorway_link_casing",
+        "bridge_trunk_primary_casing", "bridge_motorway_casing", "bridge_motorway_link_casing",
+        "tunnel_trunk_primary_casing", "tunnel_motorway_casing", "tunnel_motorway_link_casing").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#0077B6"))
+    }
+    style.getLayer(HILLSHADE_LAYER)?.setProperties(
+        PropertyFactory.hillshadeExaggeration(0.32f),
+        PropertyFactory.hillshadeShadowColor(arrayOf("#9BB6C5")),
+        PropertyFactory.hillshadeHighlightColor(arrayOf("#FFFFFF")),
+        PropertyFactory.hillshadeAccentColor("#87A9BC"),
     )
 }
 
@@ -10046,11 +10260,12 @@ private fun applyWaterLabels(style: StyleLayers, dark: Boolean) {
 
 internal fun applyMapTheme(style: StyleLayers, dark: Boolean, amoled: Boolean = false) {
     val basemapSource = basemapSrc(style) ?: return
-    // Two compiled color sets, picked in Settings -> Appearance (MapColors): "modern" is the
-    // Google-app pixel-sampled palette, "classic" the archived pre-sample look (SPEC 6.2md).
+    // Compiled color sets are picked in Settings -> Appearance (MapColors).
     val classic = app.vela.ui.MapColors.classic()
     val contrast = app.vela.ui.MapColors.contrast()
+    val world = app.vela.ui.MapColors.world()
     when {
+        world -> applyWorld(style, dark, amoled)
         amoled -> applyAmoled(style)
         dark && classic -> applyClassicDark(style)
         dark && contrast -> applyDark(style, CONTRAST_DARK)
@@ -10060,13 +10275,13 @@ internal fun applyMapTheme(style: StyleLayers, dark: Boolean, amoled: Boolean = 
     }
     applyWaterLabels(style, dark || amoled)
     widenStreets(style)
-    if (!classic && !contrast && !amoled) applyRoadEdges(style, dark)
+    if (!classic && !contrast && !world && !amoled) applyRoadEdges(style, dark)
     // Country and city names in the reader's language (issue #598). Here rather than in the four
     // palette functions: the text does not change with the colors, and a language change recreates
     // the activity, which reloads the style and runs this again.
     applyPlaceLabelLanguage(style)
     PoiIcons.applyToLiberty(style, dark || amoled)
-    applyVelaLayerColors(style, dark, amoled)
+    applyVelaLayerColors(style, dark, amoled, world)
     // Hide Liberty's dashed clutter that Google doesn't draw: footpaths/sidewalks,
     // park outlines, and the railroad cross-tie hatching (the solid rail line stays). All
     // read as weird stray dashes.
@@ -11236,7 +11451,7 @@ private fun projectOnSegment(p: LatLng, a: LatLng, b: LatLng): Pair<LatLng, Doub
     return LatLng(ay + t * dy, (ax + t * dx) / k) to t
 }
 
-private val ROUTE_FREEFLOW = android.graphics.Color.parseColor("#1F6FEB")
+private val ROUTE_FREEFLOW = android.graphics.Color.parseColor(app.vela.ui.RouteLineColor.FREE_FLOW)
 private val ROUTE_DRIVEN = android.graphics.Color.parseColor("#9AA0A6")
 private val TRAFFIC_MODERATE = android.graphics.Color.parseColor("#E8923D") // amber
 private val TRAFFIC_HEAVY = android.graphics.Color.parseColor("#D93838")    // red
@@ -11309,7 +11524,7 @@ private fun routeGradient(
     // Whether the ROUTE carries traffic spans, which a piece of it may not: a piece with no span
     // of its own is free-flowing road, not a route without traffic data. Judged by the piece
     // alone, the 400 m under the car drew in the trip's overall traffic color (amber on a trip
-    // running a little slow) wherever no span touched it, beside a blue line ahead.
+    // running a little slow) wherever no span touched it, beside a green line ahead.
     routeHasSpans: Boolean = spans.isNotEmpty(),
     // Half the width, as a fraction of the piece, of a ramp at the cut instead of a hard edge
     // (0: hard). MapLibre bakes a line gradient into 256 texels, so a hard cut can only sit on a
@@ -11538,7 +11753,7 @@ private fun applyData(
         // Mid-nav ROUTE SWAP (reroute / faster route): seed the ahead layer with the WHOLE new
         // route immediately — the ticker only repaints it after the puck re-engages and moves a
         // throttle unit, and until then the new geometry showed entirely traversed-gray with the
-        // OLD route's blue suffix ghosted on top for a second. Progress on a fresh route ≈ 0, so
+        // OLD route's suffix ghosted on top for a second. Progress on a fresh route ≈ 0, so
         // "everything is ahead" is the correct seed; the ticker takes over from the next engage.
         if (navMode && !routeDashed && route.size >= 2) {
             // The OLD route's far tail is stale geometry now - clear it; the relaunched ticker
@@ -12079,6 +12294,7 @@ internal fun navPuckBitmap(
     canvas.scale(size / 176f, size / 176f)
     when (shape) {
         app.vela.ui.PuckStyle.SHAPE_CAR -> { drawCarPuck(canvas, app.vela.ui.PuckStyle.carColor.value); return bmp }
+        app.vela.ui.PuckStyle.SHAPE_TRIANGLE -> { drawTrianglePuck(canvas); return bmp }
         app.vela.ui.PuckStyle.SHAPE_UFO -> { drawUfoPuck(canvas); return bmp }
         app.vela.ui.PuckStyle.SHAPE_SHIP -> { drawShipPuck(canvas); return bmp }
     }
@@ -12179,6 +12395,35 @@ private fun drawCarPuck(canvas: Canvas, colorName: String) {
     canvas.drawRoundRect(android.graphics.RectF(cx + 12f, 139f, cx + 24f, 144f), 2f, 2f, tail)
 }
 
+/** A cyan tactical triangle with a mint windshield, pointing up. */
+private fun drawTrianglePuck(canvas: Canvas) {
+    val cx = 88f
+    softShadow(canvas, android.graphics.RectF(cx - 54f, 24f, cx + 54f, 154f))
+    val shell = Path().apply {
+        moveTo(cx, 22f)
+        lineTo(cx + 54f, 142f)
+        lineTo(cx, 156f)
+        lineTo(cx - 54f, 142f)
+        close()
+    }
+    canvas.drawPath(shell, fill(hex("#082A35")))
+    val body = Path().apply {
+        moveTo(cx, 31f)
+        lineTo(cx + 42f, 133f)
+        lineTo(cx, 145f)
+        lineTo(cx - 42f, 133f)
+        close()
+    }
+    canvas.drawPath(body, fill(hex("#35D3D0")))
+    val glass = Path().apply {
+        moveTo(cx, 48f)
+        lineTo(cx + 24f, 98f)
+        lineTo(cx - 24f, 98f)
+        close()
+    }
+    canvas.drawPath(glass, fill(hex("#B7FFE4")))
+}
+
 private fun fill(c: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.FILL }
 private fun line(c: Int, w: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = w }
 private fun hex(s: String) = android.graphics.Color.parseColor(s)
@@ -12246,14 +12491,14 @@ private fun drawShipPuck(canvas: Canvas) {
 }
 
 /** A Google-style red map pin with a white center dot, anchored at its bottom tip. */
-/** The walk/bike route dot: route-blue fill with a WHITE outline (Google's look — the ring
+/** The walk/bike route dot: neon-green fill with a WHITE outline (Google's look — the ring
  *  keeps the chain readable over dark roads and the blue casing alike). Colors are baked in
- *  (not SDF-tinted): an SDF is single-color, and the walk/bike line is always route-blue. */
+ *  (not SDF-tinted): an SDF is single-color, and the walk/bike line is always neon green. */
 private fun hideRouteDots(style: Style) {
     for (id in arrayOf(ROUTE_DASH_LAYER, ROUTE_DASH_PAST_LAYER)) style.getLayer(id)?.setProperties(PropertyFactory.visibility(Property.NONE))
 }
 
-private fun routeDotBitmap(fill: Int = 0xFF1F6FEB.toInt()): Bitmap {
+private fun routeDotBitmap(fill: Int = android.graphics.Color.parseColor(app.vela.ui.RouteLineColor.FREE_FLOW)): Bitmap {
     val d = 26
     val bmp = Bitmap.createBitmap(d, d, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bmp)

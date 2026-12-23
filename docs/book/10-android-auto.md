@@ -370,7 +370,7 @@ builds the style again, once per change: the new look picked in Settings, or the
 appeared once the network came back. Nothing is asked again while a style is being built.
 
 All screens share one renderer and switch its mode: following (the landing screen and the
-drive), preview (the chosen route framed in blue, the other listed routes in gray under
+drive), preview (the chosen route framed in neon green, the other listed routes in gray under
 it, a red dot at the destination, and each route's time in a bubble on its own stretch, as
 Google's car preview labels them: blue on the chosen route, white on the others) and results (numbered pins framed with the car). A renderer per
 screen freezes the map, because the host does not deliver the surface again to a new callback.
@@ -466,10 +466,10 @@ the line ends where it crosses that limit. The arrow points at a spot 40 px ahea
 heading, projected the same way, since a turn on tilted ground is a wider turn in the picture.
 
 The arrow is the phone's puck bitmap, sized like the rest of the overlays (above) times the
-Arrow size setting. On the tilted drive map it lies on the road, squashed by the tilt as the phone's arrow
-is. The car, UFO, pirate ship and duck icons are the phone's 3D models instead, drawn from the
-camera's tilt and the heading, so they stand on the road as on the phone rather than lie flat on
-it. It rides the phone's between-fix estimator (`FollowEstimator`) and snaps to the route
+Arrow size setting. On the tilted drive map it lies on the road, squashed by the tilt as the phone's
+arrow is. The car, triangle, UFO, pirate ship and duck icons are the phone's 3D models instead,
+drawn from the camera's tilt and the heading, so they stand on the road as on the phone rather than
+lie flat on it. It rides the phone's between-fix estimator (`FollowEstimator`) and snaps to the route
 when a fix is within `SNAP_MAX_M` (40 m) of it. Heading is the GPS course when you move faster
 than `STOPPED_MPS` (1 m/s) and the bearing accuracy is 45 degrees or better; a fix wider than
 30 m counts its course only from 3 m/s. Otherwise, while moving or before any heading is known,

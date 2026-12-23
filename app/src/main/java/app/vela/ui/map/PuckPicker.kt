@@ -40,9 +40,9 @@ import app.vela.ui.VelaDialog
 import app.vela.ui.dpadHighlight
 
 /**
- * The navigation icon picker that a tap on the arrow opens while navigating (SPEC 3.7, Settings): the icons
- * and car colors of Settings > Navigation > Navigation icon. A pick shows on the map at once;
- * Cancel, Back or a tap outside puts back the icon the dialog opened with.
+ * The navigation icon picker opened by a tap on the icon while navigating (SPEC 3.7, Settings).
+ * It offers the same icons and car colors as Settings > Navigation > Navigation icon. A pick
+ * appears on the map immediately; Cancel, Back or tapping outside restores the original icon.
  */
 internal object PuckPicker {
     val open = mutableStateOf(false)
@@ -50,6 +50,7 @@ internal object PuckPicker {
     val SHAPES = listOf(
         PuckStyle.SHAPE_ARROW to R.string.settings_puck_shape_arrow,
         PuckStyle.SHAPE_CAR to R.string.settings_puck_shape_car,
+        PuckStyle.SHAPE_TRIANGLE to R.string.settings_puck_shape_triangle,
         PuckStyle.SHAPE_UFO to R.string.settings_puck_shape_ufo,
         PuckStyle.SHAPE_SHIP to R.string.settings_puck_shape_ship,
         PuckStyle.SHAPE_DUCK to R.string.settings_puck_shape_duck,
@@ -62,7 +63,7 @@ internal object PuckPicker {
     )
 }
 
-/** An icon as the drive shows it: the 3D model for the four alternatives, the flat arrow. */
+/** An icon as the drive shows it: a 3D model for each vehicle choice, the flat arrow. */
 internal fun puckPreviewBitmap(shape: String, carColor: String, sizePx: Int): Bitmap {
     val mesh = PuckModels.forShape(shape, carColor)
     return if (mesh != null) puck3DPreviewBitmap(mesh, sizePx)
@@ -88,7 +89,7 @@ internal fun PuckPickerDialog(onClose: () -> Unit) {
         onDismiss = cancel,
     ) {
         Column {
-            // Tiles 84 dp wide: three to a row on a phone, so the five sit three over two.
+            // Tiles 84 dp wide: three to a row on a phone.
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),

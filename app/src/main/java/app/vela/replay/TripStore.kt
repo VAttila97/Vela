@@ -41,7 +41,7 @@ data class TripMeta(
  * <pct>` = battery level every ~2 min (drain per drive becomes measurable).
  *
  * Optionally the navigated **route** is saved too (right after META), so a replay drives the
- * *same* blue line the user actually saw — not a fresh re-route — and an offline analysis can
+ * *same* route line the user actually saw — not a fresh re-route — and an offline analysis can
  * regenerate exactly what the cards/voice said at each fix and diff it against the route's real
  * maneuver positions. Those lines are `RP,<encoded-polyline>`, `RD,<distM>,<durS>,<trafficS?>`,
  * and one `M,<type>,<lat>,<lng>,<distM>,<instruction>` per maneuver; [load] skips them (their
@@ -157,7 +157,7 @@ class TripStore @Inject constructor(
     }
 
     /**
-     * Persist the navigated [route] (blue line + maneuvers) into the active trip. Written once,
+     * Persist the navigated [route] (route line + maneuvers) into the active trip. Written once,
      * right after [startTrip], so a later replay drives the exact same route and an analysis can
      * diff the spoken/printed directions against where the turns really are. No-op if no trip is
      * recording or the route is too short to be meaningful.
@@ -237,7 +237,7 @@ class TripStore @Inject constructor(
     }.getOrDefault(emptyList())
 
     /**
-     * Re-read the route saved alongside a trip (the same blue line the user drove), or null if it
+     * Re-read the route saved alongside a trip (the same route line the user drove), or null if it
      * wasn't recorded — e.g. an older trip from before route-saving, in which case the caller
      * re-routes. Reconstructs a [Route] with a single leg holding all the maneuvers; enough for
      * [app.vela.core.nav.NavEngine] to replay turn-by-turn identically.

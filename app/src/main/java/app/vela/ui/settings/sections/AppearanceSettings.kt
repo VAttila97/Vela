@@ -199,16 +199,17 @@ internal fun AppearanceSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
         if (app.vela.ui.MapLook.style.value.painted) {
         Spacer(Modifier.height(8.dp))
         // Map color sets: Modern = the Google-app-sampled palette (default), Classic = the
-        // archived pre-sample look (white roads, yellow motorways, true greens). The fleet
-        // default is remote-pushable via calibration.json; an explicit pick here wins.
+        // archived pre-sample look, and World = a blue tactical palette. The fleet default is
+        // remote-pushable via calibration.json; an explicit pick here wins.
         SettingsGroup(title = stringResource(R.string.settings_map_colors)) {
             androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp)) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val palFocus = remember { List(3) { FocusRequester() } }
+                    val palFocus = remember { List(4) { FocusRequester() } }
                     listOf(
                         app.vela.ui.MapColors.MODERN to stringResource(R.string.settings_map_colors_modern),
                         app.vela.ui.MapColors.CLASSIC to stringResource(R.string.settings_map_colors_classic),
                         app.vela.ui.MapColors.CONTRAST to stringResource(R.string.settings_map_colors_contrast),
+                        app.vela.ui.MapColors.WORLD to stringResource(R.string.settings_map_colors_world),
                     ).forEachIndexed { i, (id, label) ->
                         FilterChip(
                             selected = app.vela.ui.MapColors.current() == id,

@@ -333,7 +333,7 @@ internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
         Hint(stringResource(R.string.settings_route_line_width_hint))
 
         // Arrow size + colors (issue #344): bigger targets for aging eyes, and a white disc so
-        // the puck does not blend into the blue route line.
+        // the puck does not blend into the neon-green route line.
         GroupDivider()
         Text(
             stringResource(R.string.settings_puck_size),

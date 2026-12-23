@@ -17,7 +17,7 @@ import app.vela.core.nav.NavReplay
  *
  * Plain CSV, one record per line:
  * - `META,<label>,<startedAt>,<destLat>,<destLng>` — header (written first)
- * - `RP,<encoded-polyline>` — the navigated route's blue line (optional)
+ * - `RP,<encoded-polyline>` — the navigated route line (optional)
  * - `RD,<distanceM>,<durationS>,<durationInTrafficS?>,<reason>,<flags>` — route totals; reason
  *   (start/start-replan/reroute/faster/heal/stop-added) and flags (provisional;abbreviated;offline;standIn;traffic;
  *   source=X;steps=N;named=KofN;diverges=N;gSide=left|right|none, then how the steps were made, [Route.made]) are appended fields,

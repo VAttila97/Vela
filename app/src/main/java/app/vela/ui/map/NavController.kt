@@ -747,7 +747,7 @@ internal class NavController(
             host.pruneOldTrips()
             tripId = tripStore.startTrip(label ?: appContext.getString(R.string.mapvm_trip_default_name), dest, System.currentTimeMillis())
                 ?: tripStore.activeId
-            // Save the blue line + maneuvers so a replay drives THIS route: the session's copy of
+            // Save the route line + maneuvers so a replay drives THIS route: the session's copy of
             // it, which has the arrival's side.
             tripStore.saveRoute(navSession.state.value.route?.takeIf { it.polyline === route.polyline } ?: route, "start")
         }
@@ -933,7 +933,7 @@ internal class NavController(
         val job = scope.launch {
             try {
                 // Drive turn-by-turn during the replay without manually starting nav first.
-                // Prefer the route SAVED with the trip (the exact blue line the user drove) so the
+                // Prefer the route SAVED with the trip (the exact route line the user drove) so the
                 // cards/voice replay identically and any divergence is real, not a re-route
                 // artifact; fall back to a fresh route for older trips that predate route-saving.
                 // Best-effort (the replay still plays if both fail), skipped if nav's already active.
@@ -1101,7 +1101,7 @@ internal class NavController(
                     _state.update {
                         if (ownedNav) {
                             // The replay owned the route + drove the dot. Tear BOTH down: drop the replayed
-                            // blue line (the navSession→state observer keeps activeRoute once nav stops, so it
+                            // route line (the navSession→state observer keeps activeRoute once nav stops, so it
                             // must be nulled here or the line stayed drawn), clear the step preview, and snap
                             // the dot/camera back to the user's real pre-replay location off the trace's end.
                             it.copy(

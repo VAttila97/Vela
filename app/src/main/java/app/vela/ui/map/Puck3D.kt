@@ -25,9 +25,9 @@ internal interface PuckModel {
 }
 
 /**
- * The car, UFO and pirate ship as small 3D meshes, so on a tilted nav map they stand on the road
- * instead of lying on it like a sticker. The default arrow stays flat (Google's does too); the duck
- * is [SmoothDuck]. Model space: x right, y forward, z up, roughly unit sized. Rendering is
+ * The car, triangle, UFO and pirate ship are small 3D meshes, so on a tilted nav map they stand on
+ * the road instead of lying on it like a sticker. The default arrow stays flat (Google's does too);
+ * the duck is [SmoothDuck]. Model space: x right, y forward, z up, roughly unit sized. Rendering is
  * orthographic with painter's-order faces (sorted by depth, back faces culled) and one fixed light,
  * drawn with a reused Path and Paint so a frame allocates nothing.
  */
@@ -143,7 +143,7 @@ internal class PuckMesh(private val faces: List<Face>) : PuckModel {
     }
 }
 
-/** Builds the four models. Faces get outward normals from their part's center, so every builder
+/** Builds the five models. Faces get outward normals from their part's center, so every builder
  *  can list vertices in any winding. */
 internal object PuckModels {
     private class Builder {
@@ -228,6 +228,7 @@ internal object PuckModels {
     /** The model for a shape, or null for the flat arrow. */
     fun forShape(shape: String, carColor: String): PuckModel? = when (shape) {
         app.vela.ui.PuckStyle.SHAPE_CAR -> cache.getOrPut("car/$carColor") { car(carColor) }
+        app.vela.ui.PuckStyle.SHAPE_TRIANGLE -> cache.getOrPut("triangle") { triangle() }
         app.vela.ui.PuckStyle.SHAPE_UFO -> cache.getOrPut("ufo") { ufo() }
         app.vela.ui.PuckStyle.SHAPE_SHIP -> cache.getOrPut("ship") { ship() }
         app.vela.ui.PuckStyle.SHAPE_DUCK -> cache.getOrPut("duck") { SmoothDuck() }
@@ -238,6 +239,7 @@ internal object PuckModels {
      *  duck keeps the last render at one size, and the phone's and the car's sizes differ. */
     fun create(shape: String, carColor: String): PuckModel? = when (shape) {
         app.vela.ui.PuckStyle.SHAPE_CAR -> car(carColor)
+        app.vela.ui.PuckStyle.SHAPE_TRIANGLE -> triangle()
         app.vela.ui.PuckStyle.SHAPE_UFO -> ufo()
         app.vela.ui.PuckStyle.SHAPE_SHIP -> ship()
         app.vela.ui.PuckStyle.SHAPE_DUCK -> SmoothDuck()
@@ -275,6 +277,29 @@ internal object PuckModels {
         box(0.16f, 0.33f, 0.955f, 0.995f, 0.30f, 0.38f, c("#FFF6C8"))
         box(-0.40f, -0.22f, -0.99f, -0.95f, 0.30f, 0.38f, c("#C62828"))
         box(0.22f, 0.40f, -0.99f, -0.95f, 0.30f, 0.38f, c("#C62828"))
+    }.build()
+
+    private fun triangle(): PuckMesh = Builder().apply {
+        val outline = listOf(0f to 1.0f, 0.72f to -0.55f, 0.50f to -0.88f, -0.50f to -0.88f, -0.72f to -0.55f)
+        loft(ring(outline, 0.10f), ring(outline, 0.38f), c("#082A35"))
+        face(
+            listOf(
+                floatArrayOf(0f, 0.88f, 0.40f),
+                floatArrayOf(0.55f, -0.48f, 0.40f),
+                floatArrayOf(-0.55f, -0.48f, 0.40f),
+            ),
+            c("#35D3D0"),
+            floatArrayOf(0f, 0f, 0.10f),
+        )
+        face(
+            listOf(
+                floatArrayOf(0f, 0.67f, 0.42f),
+                floatArrayOf(0.28f, 0.08f, 0.42f),
+                floatArrayOf(-0.28f, 0.08f, 0.42f),
+            ),
+            c("#B7FFE4"),
+            floatArrayOf(0f, 0f, 0.10f),
+        )
     }.build()
 
     private fun ufo(): PuckMesh = Builder().apply {

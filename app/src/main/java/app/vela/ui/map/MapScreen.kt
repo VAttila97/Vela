@@ -2614,16 +2614,10 @@ fun MapScreen(
     }
 }
 
-/** The ahead line while the drive is paused: a muted lavender, distinct from the live blue, the
+/** The ahead line while the drive is paused: a muted lavender, distinct from the live green, the
  *  congestion amber and red and the driven gray, and visible on both themes (a slate gray was
  *  tried first and vanished into the dark map's road fill). */
 private const val ROUTE_PAUSED_COLOR = "#9C8AD6"
-
-/** The route line's base color: free-flow blue, whatever the route's overall delay. Live traffic
- *  paints only the stretches Google reports as slow (`Route.trafficSpans`), so a route with none is
- *  blue end to end, as Google draws it. The overall delay colors the time left, not the line. */
-@Suppress("UNUSED_PARAMETER")
-private fun routeTrafficColor(route: app.vela.core.model.Route?): String = "#1F6FEB"
 
 /** Per-segment live traffic as (startFraction, endFraction, level) along the route,
  *  converting Google's meter offsets to fractions of the route length — drives the
@@ -3827,9 +3821,9 @@ private fun MapSurface(
         // The DRAWN line has its short median jogs straightened (RouteSmoothing, user 2026-10-03);
         // the arrow rides the same line, guidance keeps the router's.
         routePolyline = state.activeRoute?.let { it.drawPolyline ?: it.polyline }.let { p -> remember(p) { if (p == null) emptyList() else app.vela.core.nav.RouteSmoothing.roundBends(app.vela.core.nav.RouteSmoothing.removeZigzags(app.vela.core.nav.RouteSmoothing.straightenCircles(p))) } },
-        // A PAUSED drive draws its line in slate (user 2026-09-21): the map should say the
+        // A PAUSED drive draws its line in lavender (user 2026-09-21): the map should say the
         // guidance is on hold without reading the bar. Traffic spans keep their colors.
-        routeColor = if (state.navPaused) ROUTE_PAUSED_COLOR else routeTrafficColor(state.activeRoute),
+        routeColor = if (state.navPaused) ROUTE_PAUSED_COLOR else app.vela.ui.RouteLineColor.FREE_FLOW,
         routeDashed = state.travelMode == app.vela.core.model.TravelMode.WALK ||
             state.travelMode == app.vela.core.model.TravelMode.BICYCLE,
         // Paused: one color end to end, no traffic colors over the lavender.
@@ -3856,13 +3850,13 @@ private fun MapSurface(
                 if (i != activeIdx && r.polyline.size >= 2) i to r.polyline else null
             }
         },
-        // Alternates are a faded version of the route blue with a darker outline (discussion
+        // Alternates are a faded blue with a darker outline (discussion
         // #639): the old gray read as one more road on a dense grid. "fill|edge".
         // Second pass the same day: the first fill (#A9C6F8) still read as near white on the
         // light map, so both are a clearer blue.
         // Third pass: on the DARK map (not AMOLED) a mid blue is the roads' own family and
         // still sank in (same reporter, who drives in dark). There the alternate is a pale fill
-        // inside a route-blue outline, lighter than any road and edged in the one color nothing
+        // inside a blue outline, lighter than any road and edged in the one color nothing
         // else on the map uses. AMOLED and light keep the blue fill.
         altColor = when {
             mapDark && !mapAmoled -> "#DCE7FF|#2F7BF0"

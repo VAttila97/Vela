@@ -1157,14 +1157,16 @@ the page fills it after load, and a small stub sits beside it.
 | Map > Names on the map | `MapNames.mode`, `map_names`, `english_latin` | which name a road or place label shows for a Latin-script UI: English then the basemap's romanized name, English then the local name, the local name alone, or local and English (4.10, the label rules); rides `styleKey` |
 
 The navigation icon is the arrow, a top-down car (`drawCarPuck`, color pref `puck_car_color`:
-red, blue, white, green, yellow), a UFO, a pirate ship (`drawUfoPuck`, `drawShipPuck`) or a
-rubber duck. Those are top-down bitmaps for the map symbol, the notification and the car
-screen. In the nav follow overlay the four are 3D (`ui/map/Puck3D.kt`, `PuckModels`), drawn
-orthographic from the heading relative to the camera and the camera's tilt
+red, blue, white, green, yellow), a cyan-and-mint triangle, a UFO, a pirate ship (`drawUfoPuck`,
+`drawShipPuck`) or a rubber duck. The triangle's shell is `#082A35`, its body is `#35D3D0`, and
+its panel is `#B7FFE4`. The non-arrow icons have top-down bitmaps for the map symbol and the
+notification. In the nav follow overlay and on the car screen they are 3D (`ui/map/Puck3D.kt`,
+`PuckModels`), drawn orthographic from the heading relative to the camera and the camera's tilt
 (`puckOverlayTilt`), over a ground shadow. The arrow stays flat.
 
-- The car, UFO and ship are flat-shaded low-poly meshes drawn every frame, back faces culled,
-  faces painted far to near. Pixel 4a demo drive: 60 fps, 0.17% janky frames.
+- The triangle is a low-poly mesh. The car, UFO and ship are flat-shaded low-poly meshes drawn
+  every frame, back faces culled, faces painted far to near. Pixel 4a demo drive: 60 fps, 0.17%
+  janky frames.
 - The duck (`SmoothDuck`, `DuckRender`) is ray cast per pixel from ellipsoids: body, a tilted
   rear, head, bill and eyes. Near a join the normal leans toward the other part's, so the
   pieces read as one molded body; a sky light, a light from the camera's side and a gloss
@@ -1174,10 +1176,10 @@ orthographic from the heading relative to the camera and the camera's tilt
   new size render inline. Its top-down bitmap is the same render from straight above. Pixel 4a
   demo drive: 0.22% janky frames.
 
-A tap on the arrow while navigating opens the same choice (`ui/map/PuckPicker.kt`): the five
-icons as tiles, drawn as the drive draws them, and the car's colors when the car is picked. A pick
-shows at once. Done keeps it; Cancel, Back or a tap outside puts back the icon the dialog opened
-with. The tap counts within 28 dp of the arrow or half its drawn size, whichever is larger,
+A tap on the navigation icon while navigating opens the same choice (`ui/map/PuckPicker.kt`): the
+six icons as tiles, drawn as the drive draws them, and the car's colors when the car is picked. A
+pick shows at once. Done keeps it; Cancel, Back or a tap outside puts back the icon the dialog
+opened with. The tap counts within 28 dp of the icon or half its drawn size, whichever is larger,
 measured to the follow overlay or, off follow, to the symbol at the last applied fix. It is
 checked before any other tap on the map, and not in picture-in-picture. A new icon, size or
 arrow color replaces the symbol's image (`vela-nav-puck`) on the loaded style and is not in
@@ -4904,10 +4906,10 @@ values go into `mutableFloatStateOf` holders read in the draw phase.
   after exists behind the test dial `puckGestureSwap`; it is off because the car vanishes for
   several frames at each end of a pinch on a Pixel 4a (San Francisco fixture).
 - The browse map uses the GeoJSON symbol.
-- The car, UFO, ship and duck are drawn at the heading and tilt rounded to `PuckMesh.STEP_DEG`
-  (0.25 degrees): a following camera moves the heading relative to it by hundredths of a degree a
-  frame on a straight, and each new value redrew every face. The flat arrow takes the exact
-  value. The ground shadow's gradient is built once per size (`ShadowShader`).
+- The car, triangle, UFO, ship and duck are drawn at the heading and tilt rounded to
+  `PuckMesh.STEP_DEG` (0.25 degrees): a following camera moves the heading relative to it by
+  hundredths of a degree a frame on a straight, and each new value redraws every face. The flat
+  arrow takes the exact value. The ground shadow's gradient is built once per size (`ShadowShader`).
 
 #### Where the map opens
 
@@ -5549,10 +5551,10 @@ lowest label (`MapLayerOrder.route`, 6.3 Draw order).
 
 #### Colors
 
-- The line is free-flow blue except where a traffic span colors it, as Google draws it and as the
-  car map does. The delay of the trip ahead (`TripTraffic`, 4.2, Traffic grade) colors the time
-  left in the bar, never the line, so a trip with no slow stretch reported is never amber end to
-  end.
+- Free-flow segments use neon green (`#39FF14`). Traffic spans use Google's traffic-level colors
+  on the phone and car maps. The delay of the trip ahead (`TripTraffic`, 4.2, Traffic grade)
+  colors the time left in the bar, never the line, so a trip with no slow stretch reported is
+  never amber end to end.
 - A piece takes its base color from the route, not from whether the piece has a span
   (`routeGradient(routeHasSpans =)`), so a paused drive's one color reaches every piece.
 - A paused drive draws the ahead line in `ROUTE_PAUSED_COLOR` (`#9C8AD6`), no spans, one color
@@ -7869,22 +7871,29 @@ replaced. It is one minified line: edit it with a script that re-dumps with
 
 ### 6.2 Palettes
 
-`applyMapTheme(style, dark, amoled)` runs one palette function, then the passes every palette
-shares (`widenStreets`, the road edges, label colors, the hide list, borders).
+`applyMapTheme(style, dark, amoled)` runs one palette function, then shared passes for road widths,
+label colors, the hide list and borders. Modern also applies road edges.
 
 | Map state | Function |
 | --- | --- |
-| AMOLED | `applyAmoled`, which runs `applyDark` and then overrides colors |
+| AMOLED, other palettes | `applyAmoled`, which runs `applyDark` and then overrides colors |
+| AMOLED, World | `applyWorld` with black water and background |
 | Dark, Classic | `applyClassicDark` |
 | Dark, Modern | `applyDark` with `MODERN_DARK` |
 | Dark, Contrast | `applyDark` with `CONTRAST_DARK` |
+| Dark, World | `applyWorldDark` |
 | Light, Classic | `applyClassicLight` |
 | Light, Modern or Contrast | `applyLight` |
+| Light, World | `applyWorldLight` |
 
-- `MapColors` picks Modern, Classic or Contrast: pref `map_palette`, and with no pick
-  calibration's `defaultMapPalette` (`modern`). AMOLED ignores the pick. The two Modern-shaped
+- `MapColors` picks Modern, Classic, Contrast or World: pref `map_palette`, and with no pick
+  calibration's `defaultMapPalette` (`modern`). AMOLED ignores the pick except for World, which
+  keeps its land, roads and labels and uses black water and background. The two Modern-shaped
   night palettes are `DarkPalette` values (`MODERN_DARK`, `CONTRAST_DARK`) that `applyDark`
-  paints; Contrast by day draws as Modern.
+  paints; Contrast by day draws as Modern. Appearance settings and the map Layers panel share
+  `MapColors.set`; a change updates `styleKey` and reloads the active style. Drive options show a
+  non-Modern pick in their summary. `map_palette` is included in backups through `vela_settings`
+  in `SettingsBackup.SETTINGS_FILES`.
 - The map's light or dark is its own setting: `AppTheme.mapMode` (`MapThemeMode` FOLLOW / LIGHT /
   DARK / AUTO / AMOLED, pref `theme_map_mode`, Settings > Appearance > Map). `isMapDark()` resolves the nav
   day/night override first, then the map mode, then the app theme (`mapDarkOwn`). AUTO ("Day and
@@ -7959,6 +7968,30 @@ white labels, set against a street-map night style on the Davis fixture at z12.5
 | Runways and taxiways (`aeroway_runway`, `aeroway_taxiway`) | Liberty's | `#2a4056` | `#1A1D22` | Liberty's | `#565b64` | `#5e5f55` |
 | Label text / halo, every symbol layer | Liberty's | `#c3cad6` / `#1a2230` | `#D0D4DC` / `#000000` | Liberty's | `#cdd0d6` / `#1e2228` | `#eef1f5` / `#293a4c` |
 | Hillshade exaggeration, then shadow / highlight / accent | 0.32, `#6b7280` / `#ffffff` / `#9aa0a6` | 0.45, `#0a1018` / `#3a4a68` / `#0a1018` | 0.3, `#000000` / `#1A2030` / `#000000` | as Modern light | 0.4, `#0b0d10` / `#4a4d55` / `#0b0d10` | 0.4, `#141c27` / `#5a7094` / `#141c27` |
+
+World uses separate `applyWorldLight` and `applyWorldDark` mappings. In AMOLED, the dark mapping
+sets water and background to `#000000`; all other World values remain unchanged.
+
+| World element | Light | Dark |
+| --- | --- | --- |
+| Background | `#EBF5FA` | `#060E17` (`#000000` in AMOLED) |
+| Water and waterways | `#BCE0F5` | `#08121E` (`#000000` in AMOLED) |
+| Land and neutral landuse | `#DCEBF2` | `#102438` |
+| Parks, grass, wood and wetlands | `#CBE3E0` | `#0F2B33` |
+| Buildings and 3D buildings | `#C8DCE8` | `#0D1D2E` |
+| Building outline | `#B2CBDA` | `#17334A` |
+| Plaza and aeroway area | `#C8DCE8` | `#0D1D2E` |
+| Local, service and secondary roads | `#5C95C4` | local/service `#2B7BB9`, secondary `#3FA0E8` |
+| Trunk, primary and motorways | `#48CAE4` | `#5CE1E6` |
+| Local and secondary casings | `#EBF5FA` | land `#102438` |
+| Major road and motorway casings | `#0077B6` | `#1A4B75` |
+| Labels and text halos | `#0A192F` / `#FFFFFF` | `#E6F7FF` / `#071019` |
+| Trails and bike routes | `#4F9B8C` / `#276B89` | `#69CFA2` / `#67D9E8` |
+| Hillshade exaggeration; shadow / highlight / accent | 0.32; `#9BB6C5` / `#FFFFFF` / `#87A9BC` | 0.35; `#0B1C2A` / `#173C4C` / `#0B1C2A` |
+
+The active free-flow route is neon green (`#39FF14`) in every palette. Traffic spans keep their
+traffic-level colors and paused navigation keeps its lavender. POI icon artwork and category
+colors remain unchanged; World updates their text halos and dot rings to match the palette.
 
 - A creek's or river's name along its line (`waterway_line_label`) has an opaque halo 3 px wide
   and letters 0.08 em apart (`applyWaterLabels`, after the palette function): white by day, the
@@ -8325,7 +8358,7 @@ A version query on `BAKED_URL` moves the map cache off old tiles after a rebake.
   stretches, the alternates and their edge, and the turn arrows' shafts and heads, so each keeps
   its share of the line. The walking and cycling dots keep their size. The dots behind the traveler
   are gray (`#9AA0A6`), whatever "Road behind you" says of the driven line: they are drawn on a
-  source of their own over the blue ones (`vela-route-dash-past`, `grayPassedDots`), uploaded only
+  source of their own over the green ones (`vela-route-dash-past`, `grayPassedDots`), uploaded only
   when another dot has been passed, and cut where the driven line would be (`drivenFraction`). The car map multiplies
   its pixel widths the same way (10.6).
 - A new pick sets the widths on the loaded style's layers (`RouteLineWidthSync`,
@@ -8381,7 +8414,7 @@ A version query on `BAKED_URL` moves the map cache off old tiles after a rebake.
 - The arrows are cut from the line the map draws (`VelaMapView`'s `routePolyline`, the
   `drawPolyline` moved to road centers and smoothed), passed as `arrows`'s `line`, not from the
   guidance line: a Google route is guided on Google's own line, which runs in a lane up to about
-  9 m from the drawn one, and arrows cut from it sat beside the blue line in places. Each
+  9 m from the drawn one, and arrows cut from it sat beside the route line in places. Each
   maneuver is placed on the guidance line first, where the engine counts it
   (`NavEngine.placeSteps`, 4.6, Progress and off route: leg by leg on a route cut at its stops,
   each step near where the step lengths put it), so
@@ -11779,7 +11812,7 @@ car does not gray Vela out while in gear.
   same speed-scaled gate). After a roundabout the "then" is the step past its own exit step, at the
   summed distance (`CardSteps`). The card's color is `ManeuverMapper.TURN_CARD` (#008A8B, which the host
   draws as Google's #006D6F).
-- The preview draws the selected route in blue over the other listed routes in gray
+- The preview draws the selected route in neon green over the other listed routes in gray
   (`showPreview(route, others)`), with a red dot at the destination, and frames all of them.
   Previews, results and the drive's overview fit `fitArea()` (the visible area less
   `MAP_STRIP_DP`, 76 dp, on the right and at the top) at `CarFraming.fitZoom` with
@@ -11798,7 +11831,7 @@ car does not gray Vela out while in gear.
   whose own X already ends the drive (`onStopNavigation`). A faster-route offer of a minute or more
   goes first, as "Faster -N min", beside the voice button and not in its place, so the car can
   always mute (#927). The route line on the car is the phone's
-  blue (`#1f6feb`) at 20 px, alternates 14 px. The driven part follows the phone's "Road behind
+  neon green (`#39FF14`) at 20 px, alternates 14 px. The driven part follows the phone's "Road behind
   you" (`RouteTrail`, 4.8): off, the default, nothing is drawn behind the arrow, as on the phone
   and Google's car map; on, it is 18 px gray. The phone's Route line thickness (`RouteLineWidth`,
   6.3) multiplies these and the turn arrows' sizes, on the snapshot's paints and the live map's
@@ -12262,8 +12295,8 @@ The map:
   vertical by the cosine of the camera's tilt (`CarLiveMath.puckSquash`, never under 0.2), after
   a turn chosen so that, squashed, it points along the projected heading
   (`turnBeforeSquash`). The live map's overlay draws again when the tilt moves 0.3 degrees.
-- The car, UFO, pirate ship and duck icons (`PuckStyle.shape`) are the phone's 3D models, not
-  the flat top-down bitmaps: on both paths `drawPuck` draws the model in the arrow's square at
+- The car, triangle, UFO, pirate ship and duck icons (`PuckStyle.shape`) are the phone's 3D models,
+  not flat top-down bitmaps. On both paths `drawPuck` draws the model in the arrow's square at
   the camera's tilt and the heading against the camera's bearing, each in `PuckMesh.STEP_DEG`
   (0.25 degree) steps, as the phone's follow overlay does, and the squash is for the plain arrow
   alone. The car makes its own instance (`PuckModels.create`) when the icon changes: the duck

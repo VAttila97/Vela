@@ -159,8 +159,8 @@ class CarMapRenderer(
     private var puckBitmap: android.graphics.Bitmap? = null
     private var puckBitmapPx = 0
     private var puckBitmapKey = "" // PuckStyle.key(): the icon can change mid-drive (PuckPicker)
-    // The car, UFO, ship and duck as the phone's 3D models (Puck3D), the car's own instance,
-    // for the icon in PuckStyle.key(); none for the arrow.
+    // The car, triangle, UFO, ship and duck as the phone's 3D models (Puck3D), the car's own
+    // instance, for the icon in PuckStyle.key(); none for the arrow.
     private var puckModel: app.vela.ui.map.PuckModel? = null
     private var puckModelKey: String? = null
 
@@ -308,12 +308,12 @@ class CarMapRenderer(
         /** The next limit change beside the limit sign at overlay scale 1: its gap, the smaller sign
          *  and the distance pill under it. */
         const val UPCOMING_W = 72f
-        /** The route line: the phone's blue ahead, gray where driven, gray alternates, px at
+        /** The route line: the phone's neon-green ahead, gray where driven, gray alternates, px at
          *  Normal; the phone's Route line thickness multiplies these and the arrows' sizes. */
         const val ROUTE_PX = 20f
         const val DRIVEN_PX = 18f
         const val OTHER_ROUTE_PX = 14f
-        const val ROUTE_BLUE = "#1f6feb"
+        const val ROUTE_FREEFLOW = app.vela.ui.RouteLineColor.FREE_FLOW
         const val DRIVEN_GRAY = "#7b8494"
         const val OTHER_GRAY = "#8a93a3"
         const val PAUSED_LAVENDER = "#9c8ad6"
@@ -548,7 +548,7 @@ class CarMapRenderer(
 
     /** Each previewed route's time on the map, as Google's car preview labels them: on the
      *  route's own stretch ([app.vela.ui.map.RouteBubblePoints], the phone picker's placement),
-     *  the picked route's filled in its blue. */
+     *  the picked route's filled in the route color. */
     private data class TimeBubble(val at: LatLng, val label: String, val picked: Boolean)
     @Volatile private var previewBubbles: List<TimeBubble> = emptyList()
 
@@ -608,9 +608,9 @@ class CarMapRenderer(
     private val pinRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE }
     private val pinDot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val bgPaint = Paint().apply { color = Color.parseColor("#0f1420") }
-    // Traffic colors (match the phone route line): free-flow blue → amber → red.
+    // Traffic colors (match the phone route line): free-flow green → amber → red.
     private val trafficPaints = mapOf(
-        0 to strokePaint(ROUTE_BLUE, ROUTE_PX), // free-flowing, the phone route's blue; wider and darker like Google's car line (user 2026-10-15)
+        0 to strokePaint(ROUTE_FREEFLOW, ROUTE_PX), // wider and darker like Google's car line (user 2026-10-15)
         1 to strokePaint(TRAFFIC_COLORS[0], ROUTE_PX), // moderate
         2 to strokePaint(TRAFFIC_COLORS[1], ROUTE_PX), // heavy
         3 to strokePaint(TRAFFIC_COLORS[2], ROUTE_PX), // severe
@@ -1963,7 +1963,7 @@ class CarMapRenderer(
                 state.route?.let { rt -> runCatching { drawRouteShields(canvas, proj, rt) } }
                 runCatching { drawCorridor(canvas, proj) }
             } else if (preview != null && preview.polyline.size >= 2) {
-                // Preview screen: the whole route in blue, framed.
+                // Preview screen: the whole route in neon green, framed.
                 for (other in previewOthers) {
                     val o = previewLine(other)
                     if (o.size >= 2) runCatching { canvas.drawPath(pathOf(proj, o, o.indices), otherRoutePaint) }
@@ -2320,9 +2320,9 @@ class CarMapRenderer(
         // at 120 dpi), times Settings > Navigation > Puck size (PuckStyle), as on the phone.
         val px = puckPx()
         val key = app.vela.ui.PuckStyle.key()
-        // The car, UFO, ship and duck stand on the road as the phone's do: its 3D models, drawn
-        // from the camera's tilt and the heading against the camera's bearing. Only the flat arrow
-        // lies on the road, squashed by the tilt (below).
+        // The car, triangle, UFO, ship and duck stand on the road as the phone's do: its 3D models,
+        // drawn from the camera's tilt and the heading against the camera's bearing. Only the flat
+        // arrow lies on the road, squashed by the tilt (below).
         val model = modelFor(key)
         if (model != null) {
             val rel = CarLiveMath.normalize(heading - camUsed).toFloat()

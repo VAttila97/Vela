@@ -124,7 +124,7 @@ class CarLiveMathTest {
         assertTrue(CarLiveMath.drivenDrawn(trail = true, cutM = 500.0))
         assertFalse(CarLiveMath.drivenDrawn(trail = true, cutM = 0.0))
         // The live map's piece: clear up to the cut with the trail off, gray with it on, and the
-        // line's blue from the cut either way.
+        // line's free-flow color from the cut either way.
         val runs = listOf(CarLiveMath.Run(1000.0, 1400.0, 0))
         val off = CarLiveMath.pieceSteps(0.25, trail = false, paused = false, runs = runs, start = 1000.0, len = 400.0)
         assertEquals(listOf(CarLiveMath.PieceStep(0.0, CarLiveMath.DRIVEN_CLEAR), CarLiveMath.PieceStep(0.25, 0)), off)
@@ -153,7 +153,7 @@ class CarLiveMathTest {
         // At the drive's start the whole piece is the line; at its end the whole piece is driven.
         assertEquals(CarLiveMath.PieceStep(0.0, 0), CarLiveMath.pieceSteps(0.0, false, false, runs, 1000.0, 400.0).first())
         assertEquals(listOf(CarLiveMath.PieceStep(0.0, CarLiveMath.DRIVEN_CLEAR)), CarLiveMath.pieceSteps(1.0, false, false, runs, 1000.0, 400.0))
-        // No runs in hand: the route's blue from the cut.
+        // No runs in hand: the route's free-flow color from the cut.
         assertEquals(
             listOf(CarLiveMath.PieceStep(0.0, CarLiveMath.DRIVEN_CLEAR), CarLiveMath.PieceStep(0.3, 0)),
             CarLiveMath.pieceSteps(0.3, false, false, emptyList(), 1000.0, 400.0),

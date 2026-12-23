@@ -137,7 +137,7 @@ fun DriveOptions(onSettings: () -> Unit, modifier: Modifier = Modifier, interact
     }
     val open = DriveOptionsOpen.expanded.value
     // What differs from the defaults: nothing avoided, the Vela look, no satellite, no traffic,
-    // Normal volume.
+    // default map colors and Normal volume.
     val look = app.vela.ui.MapLook.style.value
     val satellite = app.vela.ui.SatelliteLayer.on.value
     val avoided = listOf(
@@ -149,6 +149,12 @@ fun DriveOptions(onSettings: () -> Unit, modifier: Modifier = Modifier, interact
     val others = listOfNotNull(
         if (satellite) stringResource(R.string.map_layers_satellite)
         else if (look != app.vela.core.data.tiles.MapStyle.LIBERTY) stringResource(app.vela.ui.map.lookLabel(look)) else null,
+        if (look.painted) when (app.vela.ui.MapColors.current()) {
+            app.vela.ui.MapColors.CLASSIC -> stringResource(R.string.settings_map_colors_classic)
+            app.vela.ui.MapColors.CONTRAST -> stringResource(R.string.settings_map_colors_contrast)
+            app.vela.ui.MapColors.WORLD -> stringResource(R.string.settings_map_colors_world)
+            else -> null
+        } else null,
         if (app.vela.ui.Traffic.on.value) stringResource(R.string.map_layers_traffic) else null,
         VOLUME_TIERS.firstOrNull { it.first == volume && volume != 1.0f }?.let { stringResource(it.second) },
     )

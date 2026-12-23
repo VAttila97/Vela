@@ -29,7 +29,7 @@ import kotlin.math.hypot
  * The arrows are cut from the line the map draws, passed as `line`: a Google route is guided on
  * Google's own line, which runs in a lane, while the map draws a line moved onto the road's
  * center and smoothed, up to about 9 m away, and arrows cut from the guidance line sat beside
- * the blue line in places.
+ * the route line in places.
  */
 object TurnArrowGeometry {
     class Arrow(
@@ -91,7 +91,7 @@ object TurnArrowGeometry {
     const val SIMPLIFY_M = 0.5
 
     /** A bend is rounded into an arc of at most this radius, less where the segments beside it are
-     *  short. At 5 m the arc stays inside the 8.5 m blue line at any corner up to a U-turn: the
+     *  short. At 5 m the arc stays inside the 8.5 m route line at any corner up to a U-turn: the
      *  shaft's dark edge (72% of the line's width) reaches no further in than the line's own edge. */
     const val ROUND_M = 5.0
 

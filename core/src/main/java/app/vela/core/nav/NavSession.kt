@@ -1625,7 +1625,7 @@ class NavSession @Inject constructor(
         ) withdrawFasterRoute("the car is at its turn off this road")
         // A DEGRADED adopted route (abbreviated steps from the Google fallback, or no live
         // traffic) already has a silent heal below - but on the ~2 min cadence the driver sat
-        // with a nameless banner disagreeing with the blue line for minutes after a reroute
+        // with a nameless banner disagreeing with the route line for minutes after a reroute
         // (issue #237). While degraded, recheck on a short interval so the heal lands within
         // seconds of the open router recovering; bounded to a few tries per route (then back to
         // the normal cadence) so a genuinely offline/trafficless drive doesn't poll forever.
@@ -1737,7 +1737,7 @@ class NavSession @Inject constructor(
             val baseline = courseEta ?: remaining
             // ABBREVIATED-STEPS SELF-HEAL: an OSRM blip mid-drive makes a reroute fall back to
             // Google's abbreviated steps (complete polyline, a fraction of the turns - the banner
-            // and voice disagree with the blue line, user real-drive report 2026-07-14), and an
+            // and voice disagree with the route line, user real-drive report 2026-07-14), and an
             // adopted one used to stay degraded for the REST of the drive because this recheck
             // only cared about faster routes. When the open router has recovered, the same-course
             // candidate carries the full step list - adopt it silently: same path, fresh traffic,

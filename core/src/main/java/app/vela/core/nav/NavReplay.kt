@@ -56,7 +56,7 @@ object NavReplay {
         private val isTurn: Boolean get() =
             type != ManeuverType.ARRIVE && type != ManeuverType.DEPART && type != ManeuverType.CONTINUE && !ringExit
 
-        /** Heuristics for "this maneuver's guidance and the blue line disagree" — the things that
+        /** Heuristics for "this maneuver's guidance and the drawn route disagree" — the things that
          *  made the real-world drive wrong. Tuned to flag the field bugs without crying wolf on a
          *  normal drive (thresholds well outside the prompt distances + fix spacing). */
         val suspect: Boolean get() =
