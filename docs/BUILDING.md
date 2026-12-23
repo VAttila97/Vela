@@ -53,7 +53,10 @@ Release signing comes from environment variables (`VELA_KEYSTORE_PATH`,
 `VELA_KEYSTORE_PASSWORD`, `VELA_KEY_ALIAS`). Without them a local build is signed with the
 debug keystore, so `adb install` still works. Do not hand out a local build with a
 `-PappVersionCode` above the release line: the next real release then looks like a downgrade.
-`-PappId=app.vela.dev` builds a copy that installs beside the real app.
+`-PappId=app.vela.dev` builds a copy that installs beside the real app. The VS Code task
+`Build Vela NFS (phone)` builds a separate `app.vela.nfs` package with the launcher label
+`Vela Maps - NFS`. It records Play as the installer attribution, but ADB remains the initiator;
+this is not a Play install and Android Auto may still reject it ([chapter 10](book/10-android-auto.md)).
 
 ## What CI does
 

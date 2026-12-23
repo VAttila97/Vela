@@ -17,13 +17,28 @@
 		},
 		{
 			"label": "Build Vela Dev (phone)",
+			"detail": "Builds, installs, and launches app.vela.dev with Play installer attribution for local testing. The install is still initiated by adb, so this is not a genuine Google Play install and Android Auto may still reject it.",
 			"type": "shell",
 			"command": "flatpak-spawn",
 			"args": [
 				"--host",
 				"sh",
 				"-c",
-				"cd \"${workspaceFolder}\" && JAVA_HOME=/usr/lib/jvm/java-17-temurin-jdk ANDROID_HOME=\"${env:HOME}/Android/Sdk\" ANDROID_SDK_ROOT=\"${env:HOME}/Android/Sdk\" PATH=/usr/lib/jvm/java-17-temurin-jdk/bin:$PATH ./gradlew :app:assembleDebug -PappId=app.vela.dev"
+				"cd \"${workspaceFolder}\" && JAVA_HOME=/usr/lib/jvm/java-17-temurin-jdk ANDROID_HOME=\"${env:HOME}/Android/Sdk\" ANDROID_SDK_ROOT=\"${env:HOME}/Android/Sdk\" PATH=/usr/lib/jvm/java-17-temurin-jdk/bin:$PATH ./gradlew :app:assembleDebug -PappId=app.vela.dev && \"${env:HOME}/Android/Sdk/platform-tools/adb\" install -r -i com.android.vending app/build/outputs/apk/debug/app-debug.apk && \"${env:HOME}/Android/Sdk/platform-tools/adb\" shell monkey -p app.vela.dev -c android.intent.category.LAUNCHER 1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Vela NFS (phone)",
+			"detail": "Builds, installs, and launches Vela Maps - NFS as the separate package app.vela.nfs. Play is recorded as installer attribution, but adb is still the initiator, so Android Auto may still reject it.",
+			"type": "shell",
+			"command": "flatpak-spawn",
+			"args": [
+				"--host",
+				"sh",
+				"-c",
+				"cd \"${workspaceFolder}\" && JAVA_HOME=/usr/lib/jvm/java-17-temurin-jdk ANDROID_HOME=\"${env:HOME}/Android/Sdk\" ANDROID_SDK_ROOT=\"${env:HOME}/Android/Sdk\" PATH=/usr/lib/jvm/java-17-temurin-jdk/bin:$PATH ./gradlew :app:assembleDebug -PappId=app.vela.nfs '-PappLabel=Vela Maps - NFS' && \"${env:HOME}/Android/Sdk/platform-tools/adb\" install -r -i com.android.vending app/build/outputs/apk/debug/app-debug.apk && \"${env:HOME}/Android/Sdk/platform-tools/adb\" shell monkey -p app.vela.nfs -c android.intent.category.LAUNCHER 1"
 			],
 			"isBackground": false,
 			"problemMatcher": []
