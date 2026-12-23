@@ -49,6 +49,19 @@ If `.github/workflows/ci.yml` names a newer file than this page does, trust the 
 ./gradlew :app:testDebugUnitTest
 ```
 
+### Run from VS Code
+
+Install the Android extension for VS Code (`adelphes.android-dev-ext`) and the Android SDK
+platform tools. Choose **Debug Vela (emulator-5554)** or **Debug Vela Dev (connected phone)** in
+Run and Debug. The emulator configuration builds the debug APK, starts the
+`Medium_Phone_API_37.0` AVD with software rendering if it is not already running, waits for
+Android to finish booting, and installs the APK before VS Code launches Vela. The phone
+configuration builds `app.vela.dev`, labeled "Vela Dev", and installs it beside the regular Vela
+app, leaving its data and signature untouched.
+
+For a phone, enable USB debugging, connect it, and accept its debugging prompt. The emulator
+profile uses the AVD's `emulator-5554` serial.
+
 Release signing comes from environment variables (`VELA_KEYSTORE_PATH`,
 `VELA_KEYSTORE_PASSWORD`, `VELA_KEY_ALIAS`). Without them a local build is signed with the
 debug keystore, so `adb install` still works. Do not hand out a local build with a

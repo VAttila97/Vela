@@ -1,0 +1,24 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "android",
+			"request": "launch",
+			"name": "Debug Vela Dev (connected phone)",
+			"preLaunchTask": "Build Vela Dev (phone)",
+			"appSrcRoot": "${workspaceFolder}/app/src/main",
+			"apkFile": "${workspaceFolder}/app/build/outputs/apk/debug/app-debug.apk",
+			"launchActivity": "app.vela.MainActivity"
+		},
+		{
+			"type": "android",
+			"request": "launch",
+			"name": "Debug Vela (emulator-5554)",
+			"preLaunchTask": "Prepare Vela emulator",
+			"appSrcRoot": "${workspaceFolder}/app/src/main",
+			"apkFile": "${workspaceFolder}/app/build/outputs/apk/debug/app-debug.apk",
+			"launchActivity": ".MainActivity",
+			"targetDevice": "emulator-5554"
+		}
+	]
+}

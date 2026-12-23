@@ -5,18 +5,19 @@ import androidx.compose.runtime.mutableStateOf
 
 /**
  * Process-wide map color-set pick (same reactive-holder shape as AppTheme/UiScale).
- * Three sets ship compiled: "modern" (the palette pixel-sampled from the Google app,
- * the default), "classic" (the pre-sample look the project archived in
- * SPEC section 6.2 - white roads, soft-yellow motorways, true greens) and "contrast"
- * (a night palette with warm streets on slate land; by day it draws as modern). The user's
- * pick persists in `map_palette`; with NO pick, the signed calibration bundle's
- * `defaultMapPalette` decides (pushed by MapViewModel at init), so the fleet default
- * can change remotely without an app release - a user's own pick always wins.
+ * The compiled sets are Modern (the Google-app-sampled default), Classic (the archived
+ * white-road and soft-yellow-motorway look), Contrast (warm streets on slate at night),
+ * Neon (teal streets and coral highways at night), and Coastal (pastel coasts by day,
+ * indigo and violet at night). The user's pick persists in `map_palette`; with no pick,
+ * the signed calibration bundle's `defaultMapPalette` decides (pushed by MapViewModel
+ * at init), so the fleet default can change remotely without an app release.
  */
 object MapColors {
     const val MODERN = "modern"
     const val CLASSIC = "classic"
     const val CONTRAST = "contrast"
+    const val NEON = "neon"
+    const val COASTAL = "coastal"
 
     /** The user's explicit pick, or "" when they never chose. */
     val picked = mutableStateOf("")
@@ -40,4 +41,6 @@ object MapColors {
 
     fun classic(): Boolean = current() == CLASSIC
     fun contrast(): Boolean = current() == CONTRAST
+    fun neon(): Boolean = current() == NEON
+    fun coastal(): Boolean = current() == COASTAL
 }

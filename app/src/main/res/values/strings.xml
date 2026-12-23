@@ -1342,7 +1342,9 @@
     <string name="settings_map_colors_modern">Modern</string>
     <string name="settings_map_colors_classic">Classic</string>
     <string name="settings_map_colors_contrast">Contrast</string>
-    <string name="settings_map_colors_hint">Modern matches the Google app\'s current palette. Classic is Vela\'s earlier look: white roads, yellow motorways, true greens. Contrast is a night map with warm streets on slate land, for a glance from a mount; by day it draws as Modern.</string>
+    <string name="settings_map_colors_neon">Neon night</string>
+    <string name="settings_map_colors_coastal">Coastal</string>
+    <string name="settings_map_colors_hint">These colors apply only to the Vela map look. Modern matches the Google app\'s current palette. Classic is Vela\'s earlier look: white roads, yellow motorways, true greens. Contrast uses warm streets on slate land. Neon night uses teal streets, coral highways and plum buildings. Coastal uses pastel roads and turquoise water by day, with deep indigo land and lavender roads at night.</string>
     <string name="shortcut_home">Home</string>
     <string name="shortcut_work">Work</string>
     <string name="map_satellite_attribution" translatable="false">Esri, Maxar, Earthstar Geographics</string>

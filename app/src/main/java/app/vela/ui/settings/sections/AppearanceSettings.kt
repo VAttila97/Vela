@@ -167,7 +167,7 @@ internal fun AppearanceSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
 
         Spacer(Modifier.height(8.dp))
         // Map look: the Vela look on Liberty, or one of OpenFreeMap's other styles as served
-        // (issue #750). The color sets below apply to the Vela look only.
+        // (issue #750). Map color sets apply to the Vela look only.
         SettingsGroup(title = stringResource(R.string.settings_map_look)) {
             androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp)) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -196,19 +196,20 @@ internal fun AppearanceSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
             }
         }
 
-        if (app.vela.ui.MapLook.style.value.painted) {
         Spacer(Modifier.height(8.dp))
-        // Map color sets: Modern = the Google-app-sampled palette (default), Classic = the
-        // archived pre-sample look (white roads, yellow motorways, true greens). The fleet
+        // Map color sets include Modern, Classic, Contrast, Neon night and Coastal.
+        // Coastal has a pastel day palette and an indigo night palette. The fleet
         // default is remote-pushable via calibration.json; an explicit pick here wins.
         SettingsGroup(title = stringResource(R.string.settings_map_colors)) {
             androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp)) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val palFocus = remember { List(3) { FocusRequester() } }
+                    val palFocus = remember { List(5) { FocusRequester() } }
                     listOf(
                         app.vela.ui.MapColors.MODERN to stringResource(R.string.settings_map_colors_modern),
                         app.vela.ui.MapColors.CLASSIC to stringResource(R.string.settings_map_colors_classic),
                         app.vela.ui.MapColors.CONTRAST to stringResource(R.string.settings_map_colors_contrast),
+                        app.vela.ui.MapColors.NEON to stringResource(R.string.settings_map_colors_neon),
+                        app.vela.ui.MapColors.COASTAL to stringResource(R.string.settings_map_colors_coastal),
                     ).forEachIndexed { i, (id, label) ->
                         FilterChip(
                             selected = app.vela.ui.MapColors.current() == id,
@@ -224,6 +225,8 @@ internal fun AppearanceSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
                 Hint(stringResource(R.string.settings_map_colors_hint))
             }
         }
+
+        if (app.vela.ui.MapLook.style.value.painted) {
         Spacer(Modifier.height(8.dp))
         // The locate and parking buttons' shape (issue #797): round, or square-cornered beside
         // Material You apps.

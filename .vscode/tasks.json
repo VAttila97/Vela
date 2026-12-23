@@ -1,0 +1,49 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build Vela (debug)",
+			"type": "shell",
+			"command": "flatpak-spawn",
+			"args": [
+				"--host",
+				"sh",
+				"-c",
+				"cd \"${workspaceFolder}\" && JAVA_HOME=/usr/lib/jvm/java-17-temurin-jdk ANDROID_HOME=\"${env:HOME}/Android/Sdk\" ANDROID_SDK_ROOT=\"${env:HOME}/Android/Sdk\" PATH=/usr/lib/jvm/java-17-temurin-jdk/bin:$PATH ./gradlew :app:assembleDebug"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build Vela Dev (phone)",
+			"type": "shell",
+			"command": "flatpak-spawn",
+			"args": [
+				"--host",
+				"sh",
+				"-c",
+				"cd \"${workspaceFolder}\" && JAVA_HOME=/usr/lib/jvm/java-17-temurin-jdk ANDROID_HOME=\"${env:HOME}/Android/Sdk\" ANDROID_SDK_ROOT=\"${env:HOME}/Android/Sdk\" PATH=/usr/lib/jvm/java-17-temurin-jdk/bin:$PATH ./gradlew :app:assembleDebug -PappId=app.vela.dev"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Prepare Vela emulator",
+			"type": "shell",
+			"command": "flatpak-spawn",
+			"args": [
+				"--host",
+				"sh",
+				"-c",
+				"cd \"${workspaceFolder}\" && ANDROID_SDK_ROOT=\"${env:HOME}/Android/Sdk\" ANDROID_HOME=\"${env:HOME}/Android/Sdk\" bash scripts/vscode-start-emulator.sh"
+			],
+			"dependsOn": [
+				"Build Vela (debug)"
+			],
+			"dependsOrder": "sequence",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

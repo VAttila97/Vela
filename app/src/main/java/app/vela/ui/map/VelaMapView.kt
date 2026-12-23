@@ -2099,7 +2099,7 @@ fun VelaMapView(
         runCatching { ensureTransitPreview(style, transitPreview) }
     }
 
-    LaunchedEffect(buildingOverlays, styleRef, darkTheme) {
+    LaunchedEffect(buildingOverlays, styleRef, darkTheme, amoled) {
         val style = styleRef ?: return@LaunchedEffect
         // runCatching the enumerations too: the style can die between the null-check and this walk
         // (theme flip mid-effect), and a dead style throws on ANY access, not just mutation.
@@ -2114,16 +2114,26 @@ fun VelaMapView(
         // style and re-runs this effect; reading classic() here picks up the new palette.
         val classic = app.vela.ui.MapColors.classic()
         val contrast = app.vela.ui.MapColors.contrast()
+        val neon = app.vela.ui.MapColors.neon()
+        val coastal = app.vela.ui.MapColors.coastal()
         val fill = when {
+            amoled -> "#0A0C0F"                 // == applyAmoled building
             classic && darkTheme -> "#383d45" // == applyClassicDark building
             classic -> "#dde1e7"              // == applyClassicLight building
             contrast && darkTheme -> CONTRAST_DARK.building
+            neon && darkTheme -> NEON_DARK.building
+            coastal && darkTheme -> COASTAL_DARK.building
+            coastal -> COASTAL_LIGHT_BUILDING
             darkTheme -> MODERN_DARK.building
             else -> "#e2e3e9"                 // == applyLight building
         }
         val line = when {
+            amoled -> "#14171A"
             classic && darkTheme -> "#464c56"
             contrast && darkTheme -> CONTRAST_DARK.buildingLine
+            neon && darkTheme -> NEON_DARK.buildingLine
+            coastal && darkTheme -> COASTAL_DARK.buildingLine
+            coastal -> COASTAL_LIGHT_BUILDING_LINE
             darkTheme -> MODERN_DARK.buildingLine
             else -> "#c4c9d1" // classic-light + modern-light share this outline
         }
@@ -6495,8 +6505,18 @@ fun VelaMapView(
             val classic = app.vela.ui.MapColors.classic()
             val land = when {
                 amoled || satelliteOn -> 0xFF000000
-                darkTheme -> if (classic) 0xFF2B2F36 else if (app.vela.ui.MapColors.contrast()) 0xFF293A4C else 0xFF162640
-                else -> if (classic) 0xFFF2F1EE else 0xFFF8F7F7
+                darkTheme -> when {
+                    classic -> 0xFF2B2F36
+                    app.vela.ui.MapColors.contrast() -> 0xFF293A4C
+                    app.vela.ui.MapColors.neon() -> 0xFF10141F
+                    app.vela.ui.MapColors.coastal() -> 0xFF12172D
+                    else -> 0xFF162640
+                }
+                else -> when {
+                    classic -> 0xFFF2F1EE
+                    app.vela.ui.MapColors.coastal() -> 0xFFF4F3EF
+                    else -> 0xFFF8F7F7
+                }
             }
             if (a > 0f) drawRect(androidx.compose.ui.graphics.Color(land), alpha = a)
         },
@@ -9969,8 +9989,8 @@ private fun widenStreets(style: StyleLayers) {
  *  interchange by day and a Dubai one by night; Google's browse map has none). By day each road
  *  gets a darker shade of its OWN fill, stronger on freeways and their ramps (local fill #abb5c5 /
  *  edge #969fb0, freeway #7c8ba7 / #54638b in Google's); by night every road gets a near-black
- *  edge. The modern palettes used to draw casings in the land color, so roads had no edge and the
- *  two halves of a divided road ran together. Dial `roadEdge` 0 turns it off. */
+ *  edge. The Modern, Neon night and Coastal palettes draw casings in the land color, so roads had no edge
+ *  and the two halves of a divided road ran together. Dial `roadEdge` 0 turns it off. */
 private val EDGE_MOTORWAY = listOf("road_motorway_casing", "road_motorway_link_casing", "bridge_motorway_casing", "bridge_motorway_link_casing")
 private val EDGE_STREET = listOf("road_trunk_primary_casing", "bridge_trunk_primary_casing",
     "road_secondary_tertiary_casing", "bridge_secondary_tertiary_casing",
@@ -9993,19 +10013,42 @@ private fun applyRoadEdges(style: StyleLayers, dark: Boolean) {
 
 /** The per-theme colors of Vela's own symbol and dot layers, on every look. */
 private fun applyVelaLayerColors(style: StyleLayers, dark: Boolean, amoled: Boolean) {
+    val palette = when {
+        dark && !amoled && app.vela.ui.MapColors.coastal() -> COASTAL_DARK
+        dark && !amoled && app.vela.ui.MapColors.neon() -> NEON_DARK
+        else -> null
+    }
+    val coastalLight = !dark && !amoled && app.vela.ui.MapColors.coastal()
+    val labelHalo = when {
+        amoled -> "#000000"
+        dark -> palette?.halo ?: "#11161C"
+        coastalLight -> COASTAL_LIGHT_HALO
+        else -> "#FFFFFF"
+    }
+    val dotStroke = when {
+        amoled -> "#000000"
+        dark -> palette?.land ?: "#162640"
+        coastalLight -> COASTAL_LIGHT_BUILDING_LINE
+        else -> "#f8f7f7"
+    }
+    val resultLabel = when {
+        dark || amoled -> palette?.label ?: "#E8EAED"
+        coastalLight -> COASTAL_LIGHT_LABEL
+        else -> "#3C4043"
+    }
     // Ambient Google-POI labels match the ICON's category color, Google-style: saturated in light,
     // pastel tints in dark (see PoiIcons.labelColor). Search-result pins stay plain (Google does too).
     (style.getLayer(AMBIENT_LAYER) as? SymbolLayer)?.setProperties(
         PropertyFactory.textColor(PoiIcons.ambientLabelColor(dark || amoled)),
-        PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+        PropertyFactory.textHaloColor(labelHalo),
     )
     style.layers.filter { it.id.startsWith("vela-places-") }.forEach { l ->
         (l as? SymbolLayer)?.setProperties(
             PropertyFactory.textColor(PoiIcons.ambientLabelColor(dark || amoled)),
-            PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+            PropertyFactory.textHaloColor(labelHalo),
         )
         (l as? CircleLayer)?.setProperties(
-            PropertyFactory.circleStrokeColor(if (amoled) "#000000" else if (dark) "#162640" else "#f8f7f7"),
+            PropertyFactory.circleStrokeColor(dotStroke),
         )
     }
     // Canonical GTFS stop names take the TRANSIT category color per theme - blue in light,
@@ -10015,18 +10058,18 @@ private fun applyVelaLayerColors(style: StyleLayers, dark: Boolean, amoled: Bool
     listOf(TRANSIT_STOPS_LAYER, OSM_STATIONS_LAYER).forEach { id ->
         (style.getLayer(id) as? SymbolLayer)?.setProperties(
             PropertyFactory.textColor(PoiIcons.labelColorFor("transit", dark || amoled)),
-            PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+            PropertyFactory.textHaloColor(labelHalo),
         )
     }
     // Search-result labels stay NEUTRAL ink - Google doesn't category-tint result labels the
     // way it tints ambient POI labels (the red pin is the result signal, not the text color).
     (style.getLayer(MARKERS_LAYER) as? SymbolLayer)?.setProperties(
-        PropertyFactory.textColor(if (dark || amoled) "#E8EAED" else "#3C4043"),
-        PropertyFactory.textHaloColor(if (amoled) "#000000" else if (dark) "#11161C" else "#FFFFFF"),
+        PropertyFactory.textColor(resultLabel),
+        PropertyFactory.textHaloColor(labelHalo),
     )
     // The mini-dot tier wears a land-colored ring so dots read as crisp beads per theme.
     (style.getLayer(AMBIENT_DOT_LAYER) as? CircleLayer)?.setProperties(
-        PropertyFactory.circleStrokeColor(if (dark) "#162640" else "#f8f7f7"),
+        PropertyFactory.circleStrokeColor(dotStroke),
     )
 }
 
@@ -10046,17 +10089,22 @@ private fun applyWaterLabels(style: StyleLayers, dark: Boolean) {
 
 internal fun applyMapTheme(style: StyleLayers, dark: Boolean, amoled: Boolean = false) {
     val basemapSource = basemapSrc(style) ?: return
-    // Two compiled color sets, picked in Settings -> Appearance (MapColors): "modern" is the
-    // Google-app pixel-sampled palette, "classic" the archived pre-sample look (SPEC 6.2md).
+    // Color sets are picked in Settings -> Appearance (MapColors). Contrast and Neon use Modern
+    // by day; Coastal has separate light and dark palettes.
     val classic = app.vela.ui.MapColors.classic()
     val contrast = app.vela.ui.MapColors.contrast()
+    val neon = app.vela.ui.MapColors.neon()
+    val coastal = app.vela.ui.MapColors.coastal()
     when {
         amoled -> applyAmoled(style)
         dark && classic -> applyClassicDark(style)
         dark && contrast -> applyDark(style, CONTRAST_DARK)
+        dark && neon -> applyDark(style, NEON_DARK)
+        dark && coastal -> applyDark(style, COASTAL_DARK)
         dark -> applyDark(style)
         classic -> applyClassicLight(style)
-        else -> applyLight(style) // Contrast by day draws as Modern
+        coastal -> applyCoastalLight(style)
+        else -> applyLight(style) // Contrast and Neon by day draw as Modern
     }
     applyWaterLabels(style, dark || amoled)
     widenStreets(style)
@@ -10306,6 +10354,53 @@ internal fun applyLight(style: StyleLayers) {
     )
 }
 
+private const val COASTAL_LIGHT_LAND = "#F4F3EF"
+private const val COASTAL_LIGHT_WATER = "#35AFCB"
+private const val COASTAL_LIGHT_GREEN = "#B5D99A"
+private const val COASTAL_LIGHT_WOOD = "#9FCD92"
+private const val COASTAL_LIGHT_BUILDING = "#D8D6DE"
+private const val COASTAL_LIGHT_BUILDING_LINE = "#BAB8C7"
+private const val COASTAL_LIGHT_PITCH = "#A6D88E"
+private const val COASTAL_LIGHT_LABEL = "#363447"
+private const val COASTAL_LIGHT_HALO = "#F4F3EF"
+
+internal fun applyCoastalLight(style: StyleLayers) {
+    applyClassicLight(style)
+    style.getLayer("background")?.setProperties(PropertyFactory.backgroundColor(COASTAL_LIGHT_LAND))
+    style.getLayer("water")?.setProperties(PropertyFactory.fillColor(COASTAL_LIGHT_WATER))
+    style.getLayer("waterway_river")?.setProperties(PropertyFactory.lineColor(COASTAL_LIGHT_WATER))
+    style.getLayer("park")?.setProperties(PropertyFactory.fillColor(COASTAL_LIGHT_GREEN), PropertyFactory.fillOpacity(1f))
+    style.getLayer("landcover_grass")?.setProperties(PropertyFactory.fillColor(COASTAL_LIGHT_GREEN), PropertyFactory.fillOpacity(1f))
+    style.getLayer("landcover_wood")?.setProperties(PropertyFactory.fillColor(COASTAL_LIGHT_WOOD), PropertyFactory.fillOpacity(1f))
+    style.getLayer("building")?.setProperties(
+        PropertyFactory.fillColor(COASTAL_LIGHT_BUILDING),
+        PropertyFactory.fillOutlineColor(COASTAL_LIGHT_BUILDING_LINE),
+    )
+    style.getLayer("building-3d")?.setProperties(
+        PropertyFactory.fillExtrusionColor(COASTAL_LIGHT_BUILDING),
+        PropertyFactory.fillExtrusionOpacity(0.9f),
+    )
+    style.getLayer("landuse_school")?.setProperties(PropertyFactory.fillColor("#ECE5E8"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("vela-wetland")?.setProperties(PropertyFactory.fillColor("#8FCBBF"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("vela-plaza")?.setProperties(PropertyFactory.fillColor("#E8E3E2"))
+    style.getLayer("vela-commercial")?.setProperties(PropertyFactory.fillColor("#E9E1E9"), PropertyFactory.fillOpacity(1f))
+    style.getLayer("vela-pitch")?.setProperties(PropertyFactory.fillColor(COASTAL_LIGHT_PITCH), PropertyFactory.fillOpacity(1f))
+    listOf("landuse_pitch", "landuse_track").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.fillColor(COASTAL_LIGHT_PITCH), PropertyFactory.fillOpacity(1f))
+    }
+    style.getLayer("vela-trails")?.setProperties(PropertyFactory.lineColor("#77AE98"))
+    style.getLayer("vela-bikeroutes")?.setProperties(PropertyFactory.lineColor("#CE789D"))
+    listOf("road_motorway", "road_motorway_link", "bridge_motorway", "bridge_motorway_link").forEach {
+        style.getLayer(it)?.setProperties(PropertyFactory.lineColor("#F2D675"))
+    }
+    style.getLayer(HILLSHADE_LAYER)?.setProperties(
+        PropertyFactory.hillshadeExaggeration(0.3f),
+        PropertyFactory.hillshadeShadowColor(arrayOf("#8C8986")),
+        PropertyFactory.hillshadeHighlightColor(arrayOf("#FFFFFF")),
+        PropertyFactory.hillshadeAccentColor("#B4AAA4"),
+    )
+}
+
 /** Google-Maps-dark-ish palette applied over the OpenMapTiles layers. */
 /** The colors one night palette needs; [applyDark] paints Liberty with them. */
 internal class DarkPalette(
@@ -10340,6 +10435,26 @@ internal val CONTRAST_DARK = DarkPalette(
     other = "#34465a", commercial = "#2f4256", plaza = "#3a4d62",
     label = "#eef1f5", halo = "#293a4c", trails = "#4a9a70", bike = "#35a7b8",
     hillShadow = "#141c27", hillHighlight = "#5a7094", hillExaggeration = 0.4f,
+)
+
+/** Neon night: deep ink, teal streets, coral highways, plum buildings and bright labels. */
+internal val NEON_DARK = DarkPalette(
+    land = "#10141f", water = "#071f33", green = "#103b3b", pitch = "#15504f",
+    minor = "#3c818a", service = "#285b63", major = "#31c9c4", motorway = "#ff6b8a",
+    building = "#252337", buildingLine = "#51405f",
+    other = "#1b2230", commercial = "#242033", plaza = "#30233f",
+    label = "#f2ecf8", halo = "#10141f", trails = "#4ccb9a", bike = "#ff7ab6",
+    hillShadow = "#090b12", hillHighlight = "#59436c", hillExaggeration = 0.42f,
+)
+
+/** Coastal day/night: pastel city colors by day, indigo land and lavender roads at night. */
+internal val COASTAL_DARK = DarkPalette(
+    land = "#12172d", water = "#10132b", green = "#104b46", pitch = "#1c6255",
+    minor = "#71809e", service = "#586681", major = "#9aa6c0", motorway = "#c8bfd2",
+    building = "#2a2946", buildingLine = "#4e4b75",
+    other = "#1e2238", commercial = "#29263f", plaza = "#38314b",
+    label = "#f1f0f5", halo = "#151a32", trails = "#5ba890", bike = "#d184aa",
+    hillShadow = "#0a0e20", hillHighlight = "#605c83", hillExaggeration = 0.38f,
 )
 
 internal fun applyDark(style: StyleLayers, p: DarkPalette = MODERN_DARK) {

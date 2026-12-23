@@ -7878,13 +7878,17 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
 | Dark, Classic | `applyClassicDark` |
 | Dark, Modern | `applyDark` with `MODERN_DARK` |
 | Dark, Contrast | `applyDark` with `CONTRAST_DARK` |
+| Dark, Neon night | `applyDark` with `NEON_DARK` |
+| Dark, Coastal | `applyDark` with `COASTAL_DARK` |
 | Light, Classic | `applyClassicLight` |
-| Light, Modern or Contrast | `applyLight` |
+| Light, Coastal | `applyCoastalLight` |
+| Light, Modern, Contrast or Neon night | `applyLight` |
 
-- `MapColors` picks Modern, Classic or Contrast: pref `map_palette`, and with no pick
-  calibration's `defaultMapPalette` (`modern`). AMOLED ignores the pick. The two Modern-shaped
-  night palettes are `DarkPalette` values (`MODERN_DARK`, `CONTRAST_DARK`) that `applyDark`
-  paints; Contrast by day draws as Modern.
+- `MapColors` picks Modern, Classic, Contrast, Neon night or Coastal: pref `map_palette`, and
+  with no pick calibration's `defaultMapPalette` (`modern`). AMOLED ignores the pick. Contrast
+  and Neon are optional night palettes and draw as Modern by day. Coastal has separate light and
+  dark palettes. The choice is available for every map look, but only the Vela look on Liberty
+  uses it.
 - The map's light or dark is its own setting: `AppTheme.mapMode` (`MapThemeMode` FOLLOW / LIGHT /
   DARK / AUTO / AMOLED, pref `theme_map_mode`, Settings > Appearance > Map). `isMapDark()` resolves the nav
   day/night override first, then the map mode, then the app theme (`mapDarkOwn`). AUTO ("Day and
@@ -7929,8 +7933,11 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
 Modern is sampled from the Google app. Classic is the earlier look: white roads and yellow
 motorways by day, neutral slate by night. Contrast is a night palette for a glance from a mount:
 slate land, slate-blue buildings a few steps lighter, warm tan streets, a light motorway and
-white labels, set against a street-map night style on the Davis fixture at z12.5 and z15.5. In the table "land" is that palette's land color and
-"at 0.9" is a fill opacity.
+white labels, set against a street-map night style on the Davis fixture at z12.5 and z15.5.
+Neon night uses ink land and water, teal streets, coral highways, plum buildings and bright
+labels. It draws as Modern by day. Coastal uses pastel roads, turquoise water and soft green
+parks by day, then indigo land, lavender roads and violet buildings at night. In the table
+"land" is that palette's land color and "at 0.9" is a fill opacity.
 
 | Element | Modern light | Modern dark | AMOLED | Classic light | Classic dark | Contrast dark |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -7960,6 +7967,51 @@ white labels, set against a street-map night style on the Davis fixture at z12.5
 | Label text / halo, every symbol layer | Liberty's | `#c3cad6` / `#1a2230` | `#D0D4DC` / `#000000` | Liberty's | `#cdd0d6` / `#1e2228` | `#eef1f5` / `#293a4c` |
 | Hillshade exaggeration, then shadow / highlight / accent | 0.32, `#6b7280` / `#ffffff` / `#9aa0a6` | 0.45, `#0a1018` / `#3a4a68` / `#0a1018` | 0.3, `#000000` / `#1A2030` / `#000000` | as Modern light | 0.4, `#0b0d10` / `#4a4d55` / `#0b0d10` | 0.4, `#141c27` / `#5a7094` / `#141c27` |
 
+`NEON_DARK` values:
+
+| Element | Value |
+| --- | --- |
+| Land | `#10141f` |
+| Water | `#071f33` |
+| Park, grass and wood | `#103b3b` |
+| Pitches | `#15504f` |
+| Minor, secondary, tertiary and link roads | `#3c818a` |
+| Service and track | `#285b63` |
+| Trunk and primary roads | `#31c9c4` |
+| Motorways | `#ff6b8a` |
+| Buildings and outline | `#252337` / `#51405f` |
+| Other, commercial and plaza landuse | `#1b2230` / `#242033` / `#30233f` |
+| Labels and halo | `#f2ecf8` / `#10141f` |
+| Trails and bike paths | `#4ccb9a` / `#ff7ab6` |
+| Hillshade exaggeration, shadow, highlight and accent | 0.42, `#090b12` / `#59436c` / `#090b12` |
+
+`COASTAL_LIGHT` values:
+
+| Element | Value |
+| --- | --- |
+| Land | `#F4F3EF` |
+| Water and rivers | `#35AFCB` |
+| Park and grass | `#B5D99A` |
+| Wood | `#9FCD92` |
+| Buildings and outline | `#D8D6DE` / `#BAB8C7` |
+| Motorways | `#F2D675` |
+| Pitches, trails and bike paths | `#A6D88E`, `#77AE98` and `#CE789D` |
+| Plaza, commercial and school | `#E8E3E2`, `#E9E1E9` and `#ECE5E8` |
+| Road colors not listed above | Classic light roads |
+
+`COASTAL_DARK` values:
+
+| Element | Value |
+| --- | --- |
+| Land and water | `#12172D` / `#10132B` |
+| Park, grass, wood and pitch | `#104B46` / `#1C6255` |
+| Minor, service, major and motorway roads | `#71809E` / `#586681` / `#9AA6C0` / `#C8BFD2` |
+| Buildings and outline | `#2A2946` / `#4E4B75` |
+| Other, commercial and plaza landuse | `#1E2238` / `#29263F` / `#38314B` |
+| Labels and halo | `#F1F0F5` / `#151A32` |
+| Trails and bike paths | `#5BA890` / `#D184AA` |
+| Hillshade exaggeration, shadow, highlight and accent | 0.38, `#0A0E20` / `#605C83` / `#0A0E20` |
+
 - A creek's or river's name along its line (`waterway_line_label`) has an opaque halo 3 px wide
   and letters 0.08 em apart (`applyWaterLabels`, after the palette function): white by day, the
   palette's halo by night. The stream line (`waterway_other`, 1.2 to 2.4 px at z15 to z17)
@@ -7970,7 +8022,8 @@ white labels, set against a street-map night style on the Davis fixture at z12.5
   legible over the route line. Other labels in the dark palettes get a 1.1 halo.
 - Vela's own label layers (`vela-ambient`, `vela-places-*`, `vela-transit-stops`, `vela-markers`)
   take halo `#FFFFFF` by day, `#11161C` at night and `#000000` in AMOLED. Result labels are
-  `#3C4043` by day and `#E8EAED` at night. Dot rings take the Modern land color.
+  `#3C4043` by day and `#E8EAED` at night, with Coastal using its palette label and halo. Dot
+  rings take the selected palette's land color.
 - Bike paths are OSM `highway=cycleway`, split out of the trails layer, which keeps foot paths.
   On-street painted lanes are not in the tile schema and are not drawn.
 - Borders: `boundary_2` (countries) is solid, `#9AA0A6` by day and `#8C95A3` at night.
@@ -7978,7 +8031,7 @@ white labels, set against a street-map night style on the Davis fixture at z12.5
   `#B4B8BC` by day and `#6F7887` at night. County and city limits are not drawn. Never put the
   boundary layer ids back in the hide list.
 
-**Road edges** (`applyRoadEdges`, Modern light and dark only). Google's navigation map draws them.
+**Road edges** (`applyRoadEdges`, Modern, Neon night and Coastal). Google's navigation map draws them.
 By day each casing is a darker shade of its own fill, at night every casing is near-black. This
 also splits the two halves of a divided road.
 
