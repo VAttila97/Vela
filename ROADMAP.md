@@ -1325,6 +1325,8 @@ Found reading everything since 0.4.1912 and not fixed yet.
 - The car's layers follow the phone's switches while connected (#749): the car builds its map
   once per connection, so a Traffic layer switched on afterward shows only after a reconnect.
   Not started.
+- Coastal map treatment: the full road, label and land-use styling is built and installed in
+  Vela Dev, but it still needs a visual check on a phone at city and neighborhood zooms.
 - Contrast by day: the Contrast map colors draw as Modern in light mode. A light palette with
   the same intent (warm streets, roads a few steps from the land) is not drawn. Not started.
 - An e-ink look (#789): a map look in black lines on white with no shading beside the five

@@ -7,8 +7,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 
 - An open vector map from OpenStreetMap with buildings, house numbers, borders, highway shields and
   exit numbers.
-- Choose Modern, Classic, Contrast, Neon night or Coastal map colors. Coastal uses pastel
-  streets and turquoise water by day, with indigo land and lavender roads at night.
+- Choose Modern, Classic, Contrast, Neon night or Coastal map colors. Coastal gives the whole
+  Liberty map pastel road classes, land-use tints, a city-to-neighborhood label hierarchy and
+  soft borders by day, with indigo land, lavender roads and violet buildings at night.
 - Roads draw at Google's widths: lines when zoomed out, near their real width from street zoom,
   with main roads wider than residential streets.
 - "Place icons on the map" draws businesses and landmarks from Vela data (open data, the default),

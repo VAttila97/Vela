@@ -9989,8 +9989,8 @@ private fun widenStreets(style: StyleLayers) {
  *  interchange by day and a Dubai one by night; Google's browse map has none). By day each road
  *  gets a darker shade of its OWN fill, stronger on freeways and their ramps (local fill #abb5c5 /
  *  edge #969fb0, freeway #7c8ba7 / #54638b in Google's); by night every road gets a near-black
- *  edge. The Modern, Neon night and Coastal palettes draw casings in the land color, so roads had no edge
- *  and the two halves of a divided road ran together. Dial `roadEdge` 0 turns it off. */
+ *  edge. Modern and Neon night draw casings in the land color; Coastal supplies its own pastel
+ *  edges. Dial `roadEdge` 0 turns edges off. */
 private val EDGE_MOTORWAY = listOf("road_motorway_casing", "road_motorway_link_casing", "bridge_motorway_casing", "bridge_motorway_link_casing")
 private val EDGE_STREET = listOf("road_trunk_primary_casing", "bridge_trunk_primary_casing",
     "road_secondary_tertiary_casing", "bridge_secondary_tertiary_casing",
@@ -10183,6 +10183,7 @@ internal fun applyMapTheme(style: StyleLayers, dark: Boolean, amoled: Boolean = 
         PropertyFactory.visibility(Property.VISIBLE),
         PropertyFactory.lineColor(borderInk),
     )
+    if (coastal && !amoled) applyCoastalAesthetic(style, dark)
     syncOnewayTwins(style)
     applyBuildingFloor(style)
 }
@@ -10399,6 +10400,222 @@ internal fun applyCoastalLight(style: StyleLayers) {
         PropertyFactory.hillshadeHighlightColor(arrayOf("#FFFFFF")),
         PropertyFactory.hillshadeAccentColor("#B4AAA4"),
     )
+}
+
+private fun applyCoastalAesthetic(style: StyleLayers, dark: Boolean) {
+    val halo = if (dark) COASTAL_DARK.halo else COASTAL_LIGHT_HALO
+    val placeInk = if (dark) "#F1F0F7" else "#34334D"
+    val secondaryInk = if (dark) "#B8BED1" else "#656176"
+    val roadInk = if (dark) "#D0CEE3" else "#57536A"
+    val waterInk = if (dark) "#8CCAD6" else "#287F96"
+
+    fun lines(ids: List<String>, color: String) {
+        ids.forEach { id ->
+            (style.getLayer(id) as? LineLayer)?.setProperties(
+                PropertyFactory.lineColor(color),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            )
+        }
+    }
+
+    val motorways = listOf(
+        "road_motorway", "road_motorway_link", "bridge_motorway", "bridge_motorway_link",
+        "tunnel_motorway", "tunnel_motorway_link",
+    )
+    val primaryRoads = listOf("road_trunk_primary", "bridge_trunk_primary", "tunnel_trunk_primary")
+    val secondaryRoads = listOf(
+        "road_secondary_tertiary", "bridge_secondary_tertiary", "tunnel_secondary_tertiary",
+    )
+    val localRoads = listOf(
+        "road_minor", "bridge_street", "tunnel_minor", "tunnel_street",
+    )
+    val serviceRoads = listOf(
+        "road_service_track", "bridge_service_track", "tunnel_service_track",
+    )
+    val links = listOf("road_link", "bridge_link", "tunnel_link")
+    val casings = listOf(
+        "road_motorway_casing", "road_motorway_link_casing",
+        "bridge_motorway_casing", "bridge_motorway_link_casing",
+        "tunnel_motorway_casing", "tunnel_motorway_link_casing",
+        "road_trunk_primary_casing", "bridge_trunk_primary_casing", "tunnel_trunk_primary_casing",
+        "road_secondary_tertiary_casing", "bridge_secondary_tertiary_casing",
+        "tunnel_secondary_tertiary_casing",
+        "road_minor_casing", "bridge_street_casing", "tunnel_minor_casing", "tunnel_street_casing",
+        "road_service_track_casing", "bridge_service_track_casing", "tunnel_service_track_casing",
+        "road_link_casing", "bridge_link_casing", "tunnel_link_casing",
+    )
+    (motorways + primaryRoads + secondaryRoads + localRoads + serviceRoads + links).forEach { id ->
+        (style.getLayer(id) as? LineLayer)?.setProperties(
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+        )
+    }
+
+    if (!dark) {
+        lines(motorways, "#F2D675")
+        lines(primaryRoads, "#F5E3BF")
+        lines(secondaryRoads, "#FFF7F0")
+        lines(localRoads, "#FFFEFC")
+        lines(serviceRoads, "#F1EBE9")
+        lines(links, "#F8E8CB")
+        if (roadEdgesOn()) {
+            lines(
+                listOf(
+                    "road_motorway_casing", "road_motorway_link_casing",
+                    "bridge_motorway_casing", "bridge_motorway_link_casing",
+                    "tunnel_motorway_casing", "tunnel_motorway_link_casing",
+                ),
+                "#D9B665",
+            )
+            lines(
+                listOf("road_trunk_primary_casing", "bridge_trunk_primary_casing", "tunnel_trunk_primary_casing"),
+                "#E6C5BB",
+            )
+            lines(
+                listOf(
+                    "road_secondary_tertiary_casing", "bridge_secondary_tertiary_casing",
+                    "tunnel_secondary_tertiary_casing",
+                ),
+                "#E7DDE2",
+            )
+            lines(
+                listOf(
+                    "road_minor_casing", "bridge_street_casing", "tunnel_minor_casing", "tunnel_street_casing",
+                    "road_link_casing", "bridge_link_casing", "tunnel_link_casing",
+                ),
+                "#E9E5E6",
+            )
+            lines(
+                listOf(
+                    "road_service_track_casing", "bridge_service_track_casing", "tunnel_service_track_casing",
+                ),
+                "#DED7DD",
+            )
+        } else {
+            lines(casings, COASTAL_LIGHT_LAND)
+        }
+        style.getLayer("landuse_residential")?.setProperties(
+            PropertyFactory.fillColor("#F1EAEB"),
+            PropertyFactory.fillOpacity(0.55f),
+        )
+        style.getLayer("landuse_cemetery")?.setProperties(
+            PropertyFactory.fillColor("#B9D7AC"),
+            PropertyFactory.fillOpacity(0.9f),
+        )
+        style.getLayer("landuse_hospital")?.setProperties(
+            PropertyFactory.fillColor("#F0DEE7"),
+            PropertyFactory.fillOpacity(1f),
+        )
+        style.getLayer("aeroway_fill")?.setProperties(
+            PropertyFactory.fillColor("#EAE5E7"),
+            PropertyFactory.fillOpacity(1f),
+        )
+        lines(listOf("aeroway_runway", "aeroway_taxiway"), "#D7CDD6")
+        style.getLayer("boundary_2")?.setProperties(PropertyFactory.lineColor("#C2B8C6"))
+        style.getLayer("boundary_3")?.setProperties(PropertyFactory.lineColor("#D5C9D0"))
+        style.getLayer("boundary_disputed")?.setProperties(PropertyFactory.lineColor("#C79BAF"))
+    } else {
+        lines(motorways, COASTAL_DARK.motorway)
+        lines(primaryRoads, COASTAL_DARK.major)
+        lines(secondaryRoads + localRoads + links, COASTAL_DARK.minor)
+        lines(serviceRoads, COASTAL_DARK.service)
+        if (roadEdgesOn()) {
+            lines(
+                listOf(
+                    "road_motorway_casing", "road_motorway_link_casing",
+                    "bridge_motorway_casing", "bridge_motorway_link_casing",
+                    "tunnel_motorway_casing", "tunnel_motorway_link_casing",
+                ),
+                "#393754",
+            )
+            lines(
+                listOf("road_trunk_primary_casing", "bridge_trunk_primary_casing", "tunnel_trunk_primary_casing"),
+                "#31364F",
+            )
+            lines(
+                listOf(
+                    "road_secondary_tertiary_casing", "bridge_secondary_tertiary_casing",
+                    "tunnel_secondary_tertiary_casing",
+                ),
+                "#282F49",
+            )
+            lines(
+                listOf(
+                    "road_minor_casing", "bridge_street_casing", "tunnel_minor_casing", "tunnel_street_casing",
+                    "road_link_casing", "bridge_link_casing", "tunnel_link_casing",
+                ),
+                "#20263F",
+            )
+            lines(
+                listOf(
+                    "road_service_track_casing", "bridge_service_track_casing", "tunnel_service_track_casing",
+                ),
+                "#1C223B",
+            )
+        } else {
+            lines(casings, COASTAL_DARK.land)
+        }
+        style.getLayer("landuse_residential")?.setProperties(
+            PropertyFactory.fillColor("#1B2037"),
+            PropertyFactory.fillOpacity(0.65f),
+        )
+        style.getLayer("landuse_cemetery")?.setProperties(
+            PropertyFactory.fillColor("#164B43"),
+            PropertyFactory.fillOpacity(1f),
+        )
+        style.getLayer("landuse_hospital")?.setProperties(
+            PropertyFactory.fillColor("#33263D"),
+            PropertyFactory.fillOpacity(1f),
+        )
+        style.getLayer("boundary_2")?.setProperties(PropertyFactory.lineColor("#575A78"))
+        style.getLayer("boundary_3")?.setProperties(PropertyFactory.lineColor("#424A64"))
+        style.getLayer("boundary_disputed")?.setProperties(PropertyFactory.lineColor("#76577B"))
+    }
+
+    fun label(
+        id: String,
+        color: String,
+        font: Array<String>,
+        haloWidth: Float,
+    ) {
+        (style.getLayer(id) as? SymbolLayer)?.setProperties(
+            PropertyFactory.textColor(color),
+            PropertyFactory.textHaloColor(halo),
+            PropertyFactory.textHaloWidth(haloWidth),
+            PropertyFactory.textFont(font),
+        )
+    }
+
+    listOf("label_city", "label_city_capital", "label_town", "label_state",
+        "label_country_1", "label_country_2", "label_country_3").forEach {
+        label(it, placeInk, arrayOf("Noto Sans Bold"), 1.5f)
+    }
+    listOf("label_village", "label_other").forEach {
+        label(it, secondaryInk, arrayOf("Noto Sans Regular"), 1.2f)
+    }
+    listOf("label_state", "label_country_1", "label_country_2", "label_country_3").forEach {
+        (style.getLayer(it) as? SymbolLayer)?.setProperties(PropertyFactory.textLetterSpacing(0.14f))
+    }
+    listOf("highway-name-path", "highway-name-minor", "highway-name-major").forEach {
+        label(it, roadInk, arrayOf("Noto Sans Bold"), 1.9f)
+    }
+    listOf("waterway_line_label", "water_name_point_label", "water_name_line_label").forEach { id ->
+        (style.getLayer(id) as? SymbolLayer)?.setProperties(
+            PropertyFactory.textColor(waterInk),
+            PropertyFactory.textHaloColor(halo),
+            PropertyFactory.textHaloWidth(if (id == "waterway_line_label") WATERWAY_LABEL_HALO_PX else 1.5f),
+            PropertyFactory.textFont(arrayOf("Noto Sans Italic")),
+            PropertyFactory.textLetterSpacing(WATERWAY_LABEL_SPACING_EM),
+        )
+    }
+    listOf("poi_r1", "poi_r7", "poi_r20", "poi_transit", "airport").forEach {
+        (style.getLayer(it) as? SymbolLayer)?.setProperties(
+            PropertyFactory.textHaloColor(halo),
+            PropertyFactory.textHaloWidth(1.3f),
+            PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
+        )
+    }
 }
 
 /** Google-Maps-dark-ish palette applied over the OpenMapTiles layers. */

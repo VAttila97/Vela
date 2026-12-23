@@ -7879,9 +7879,9 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
 | Dark, Modern | `applyDark` with `MODERN_DARK` |
 | Dark, Contrast | `applyDark` with `CONTRAST_DARK` |
 | Dark, Neon night | `applyDark` with `NEON_DARK` |
-| Dark, Coastal | `applyDark` with `COASTAL_DARK` |
+| Dark, Coastal | `applyDark` with `COASTAL_DARK`, then `applyCoastalAesthetic` |
 | Light, Classic | `applyClassicLight` |
-| Light, Coastal | `applyCoastalLight` |
+| Light, Coastal | `applyCoastalLight`, then `applyCoastalAesthetic` |
 | Light, Modern, Contrast or Neon night | `applyLight` |
 
 - `MapColors` picks Modern, Classic, Contrast, Neon night or Coastal: pref `map_palette`, and
@@ -7935,9 +7935,12 @@ motorways by day, neutral slate by night. Contrast is a night palette for a glan
 slate land, slate-blue buildings a few steps lighter, warm tan streets, a light motorway and
 white labels, set against a street-map night style on the Davis fixture at z12.5 and z15.5.
 Neon night uses ink land and water, teal streets, coral highways, plum buildings and bright
-labels. It draws as Modern by day. Coastal uses pastel roads, turquoise water and soft green
-parks by day, then indigo land, lavender roads and violet buildings at night. In the table
-"land" is that palette's land color and "at 0.9" is a fill opacity.
+labels. It draws as Modern by day. Coastal is a full cartographic treatment: pastel road classes,
+residential and civic land-use tints, a city-to-neighborhood label hierarchy, outlined buildings,
+and soft borders, with turquoise water and green parks by day; at night it uses indigo land,
+lavender roads and violet buildings. `applyCoastalAesthetic` runs after the shared palette and
+keeps Liberty's language, icon, road-width and 3D geometry rules. In the table "land" is that
+palette's land color and "at 0.9" is a fill opacity.
 
 | Element | Modern light | Modern dark | AMOLED | Classic light | Classic dark | Contrast dark |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -7997,7 +8000,16 @@ parks by day, then indigo land, lavender roads and violet buildings at night. In
 | Motorways | `#F2D675` |
 | Pitches, trails and bike paths | `#A6D88E`, `#77AE98` and `#CE789D` |
 | Plaza, commercial and school | `#E8E3E2`, `#E9E1E9` and `#ECE5E8` |
-| Road colors not listed above | Classic light roads |
+| Residential, cemetery and hospital | `#F1EAEB` at 0.55, `#B9D7AC` at 0.9, `#F0DEE7` |
+| Motorway, primary/trunk, secondary/tertiary, local, service, link fills | `#F2D675`, `#F5E3BF`, `#FFF7F0`, `#FFFEFC`, `#F1EBE9`, `#F8E8CB` |
+| Motorway, primary/trunk, secondary/tertiary, local/link, service casings | `#D9B665`, `#E6C5BB`, `#E7DDE2`, `#E9E5E6`, `#DED7DD`; land when `roadEdge` is off |
+| Airport area, runway and taxiway | `#EAE5E7`, `#D7CDD6` |
+| City/state/country label text and halo | `#34334D` / `#F4F3EF`; bold, 1.5 px halo |
+| Village/neighborhood label text and halo | `#656176` / `#F4F3EF`; regular, 1.2 px halo |
+| Road-name label text and halo | `#57536A` / `#F4F3EF`; bold, 1.9 px halo |
+| Water-label text and halo | `#287F96` / `#F4F3EF`; italic, 3 px line-name halo |
+| Country/state tracking | 0.14 em |
+| Country, state and disputed borders | `#C2B8C6`, `#D5C9D0`, `#C79BAF` |
 
 `COASTAL_DARK` values:
 
@@ -8011,6 +8023,13 @@ parks by day, then indigo land, lavender roads and violet buildings at night. In
 | Labels and halo | `#F1F0F5` / `#151A32` |
 | Trails and bike paths | `#5BA890` / `#D184AA` |
 | Hillshade exaggeration, shadow, highlight and accent | 0.38, `#0A0E20` / `#605C83` / `#0A0E20` |
+| Residential, cemetery and hospital | `#1B2037` at 0.65, `#164B43`, `#33263D` |
+| Motorway, primary/trunk, secondary/tertiary, local/link, service casings | `#393754`, `#31364F`, `#282F49`, `#20263F`, `#1C223B`; land when `roadEdge` is off |
+| City/state/country label text and halo | `#F1F0F7` / `#151A32`; bold, 1.5 px halo |
+| Village/neighborhood label text and halo | `#B8BED1` / `#151A32`; regular, 1.2 px halo |
+| Road-name label text and halo | `#D0CEE3` / `#151A32`; bold, 1.9 px halo |
+| Water-label text and halo | `#8CCAD6` / `#151A32`; italic, 3 px line-name halo |
+| Country, state and disputed borders | `#575A78`, `#424A64`, `#76577B` |
 
 - A creek's or river's name along its line (`waterway_line_label`) has an opaque halo 3 px wide
   and letters 0.08 em apart (`applyWaterLabels`, after the palette function): white by day, the
@@ -8031,9 +8050,9 @@ parks by day, then indigo land, lavender roads and violet buildings at night. In
   `#B4B8BC` by day and `#6F7887` at night. County and city limits are not drawn. Never put the
   boundary layer ids back in the hide list.
 
-**Road edges** (`applyRoadEdges`, Modern, Neon night and Coastal). Google's navigation map draws them.
-By day each casing is a darker shade of its own fill, at night every casing is near-black. This
-also splits the two halves of a divided road.
+**Road edges** (`applyRoadEdges`). Google's navigation map draws them. By day each casing is a
+darker shade of its own fill, at night every casing is near-black. This also splits the two halves
+of a divided road. Coastal replaces the shared edge colors with the colors in its palette tables.
 
 | Casings | Fill | Day | Night |
 | --- | --- | --- | --- |
