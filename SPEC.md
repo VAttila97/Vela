@@ -59,7 +59,7 @@ GrapheneOS and other ROMs with no GMS. License GPLv3. Distribution is F-Droid an
 | --- | --- | --- | --- |
 | Basemap | OpenFreeMap Liberty vector tiles, or a downloaded PMTiles region | No | With a downloaded region |
 | Place icons while browsing | Vela data by default (Overture, AllThePlaces and OpenStreetMap, baked in this repo); Google's ambient places or both by setting (section 5.1) | Only in Google or Both mode | Vela data, with a downloaded region |
-| Opening a place | Google listing, correlated to the tapped feature | Yes, unless the lookup toggle is off | Tile data, or a saved copy |
+| Opening a place | Google listing, correlated to the tapped feature | Yes, unless the lookup toggle is off | Tile data, or a saved copy (See 4.2.1 for vehicle profile support) |
 | Search | Google autocomplete per typing pause (`suggest`), Google `search?tbm=map` on submit, Photon beside them for house-number text; offline, the place packs and the downloaded places archives (`PlacesArchiveSearch`, ranked with the packs in `OfflineRank`) | Yes | Region packs, places archives |
 | Reviews, photos, popular times, About | Photos: one `hspqX` request. Popular times and details: the search reply or one focused search. Reviews: a hidden WebView scrape. The page walk only as fallback or for More photos | Yes | Saved copy only |
 | Driving route | Google's line with open-data steps (`HybridRoute`, section 4.1): FOSSGIS OSRM's where both routes share the road, else a Valhalla map match, map-tile street names, then bare turns. Without Google: the OSRM route. Without OSRM: the on-phone router where a region answers, else Google's line with map-tile street names | Yes | Downloaded `.obf` region |
@@ -1157,8 +1157,8 @@ the page fills it after load, and a small stub sits beside it.
 | Map > Names on the map | `MapNames.mode`, `map_names`, `english_latin` | which name a road or place label shows for a Latin-script UI: English then the basemap's romanized name, English then the local name, the local name alone, or local and English (4.10, the label rules); rides `styleKey` |
 
 The navigation icon is the arrow, a top-down car (`drawCarPuck`, color pref `puck_car_color`:
-red, blue, white, green, yellow), a cyan-and-mint triangle, a UFO, a pirate ship (`drawUfoPuck`,
-`drawShipPuck`) or a rubber duck. The triangle's shell is `#082A35`, its body is `#35D3D0`, and
+red, blue, white, green, yellow, grey), an estate/wagon (also `puck_car_color`), a cyan-and-mint triangle, a UFO, a pirate ship (`drawUfoPuck`,
+`drawShipPuck`) or a rubber duck. The car and estate share the same color set; the estate adds a longer body, extended cabin to near-rear, and vertical hatchback tail. The triangle's shell is `#082A35`, its body is `#35D3D0`, and
 its panel is `#B7FFE4`. The non-arrow icons have top-down bitmaps for the map symbol and the
 notification. In the nav follow overlay and on the car screen they are 3D (`ui/map/Puck3D.kt`,
 `PuckModels`), drawn orthographic from the heading relative to the camera and the camera's tilt

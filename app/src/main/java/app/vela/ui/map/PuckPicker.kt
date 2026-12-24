@@ -50,16 +50,18 @@ internal object PuckPicker {
     val SHAPES = listOf(
         PuckStyle.SHAPE_ARROW to R.string.settings_puck_shape_arrow,
         PuckStyle.SHAPE_CAR to R.string.settings_puck_shape_car,
+        PuckStyle.SHAPE_ESTATE to R.string.settings_puck_shape_estate,
         PuckStyle.SHAPE_TRIANGLE to R.string.settings_puck_shape_triangle,
         PuckStyle.SHAPE_UFO to R.string.settings_puck_shape_ufo,
         PuckStyle.SHAPE_SHIP to R.string.settings_puck_shape_ship,
         PuckStyle.SHAPE_DUCK to R.string.settings_puck_shape_duck,
+        PuckStyle.SHAPE_ESTATE_WAGON to R.string.settings_puck_shape_estate_wagon,
     )
 
     val CAR_COLORS = listOf(
         "red" to R.string.settings_car_red, "blue" to R.string.settings_car_blue,
         "white" to R.string.settings_car_white, "green" to R.string.settings_car_green,
-        "yellow" to R.string.settings_car_yellow,
+        "yellow" to R.string.settings_car_yellow, "grey" to R.string.settings_car_grey,
     )
 }
 
