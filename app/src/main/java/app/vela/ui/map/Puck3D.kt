@@ -228,6 +228,7 @@ internal object PuckModels {
     /** The model for a shape, or null for the flat arrow. */
     fun forShape(shape: String, carColor: String): PuckModel? = when (shape) {
         app.vela.ui.PuckStyle.SHAPE_CAR -> cache.getOrPut("car/$carColor") { car(carColor) }
+        app.vela.ui.PuckStyle.SHAPE_ESTATE -> cache.getOrPut("estate/$carColor") { estate(carColor) }
         app.vela.ui.PuckStyle.SHAPE_TRIANGLE -> cache.getOrPut("triangle") { triangle() }
         app.vela.ui.PuckStyle.SHAPE_UFO -> cache.getOrPut("ufo") { ufo() }
         app.vela.ui.PuckStyle.SHAPE_SHIP -> cache.getOrPut("ship") { ship() }
@@ -239,6 +240,7 @@ internal object PuckModels {
      *  duck keeps the last render at one size, and the phone's and the car's sizes differ. */
     fun create(shape: String, carColor: String): PuckModel? = when (shape) {
         app.vela.ui.PuckStyle.SHAPE_CAR -> car(carColor)
+        app.vela.ui.PuckStyle.SHAPE_ESTATE -> estate(carColor)
         app.vela.ui.PuckStyle.SHAPE_TRIANGLE -> triangle()
         app.vela.ui.PuckStyle.SHAPE_UFO -> ufo()
         app.vela.ui.PuckStyle.SHAPE_SHIP -> ship()
@@ -252,6 +254,7 @@ internal object PuckModels {
             "white" -> "#F4F5F7"
             "green" -> "#1E9E5A"
             "yellow" -> "#F2C230"
+            "grey" -> "#8A9199"
             else -> "#D93025"
         },
     )
@@ -277,6 +280,30 @@ internal object PuckModels {
         box(0.16f, 0.33f, 0.955f, 0.995f, 0.30f, 0.38f, c("#FFF6C8"))
         box(-0.40f, -0.22f, -0.99f, -0.95f, 0.30f, 0.38f, c("#C62828"))
         box(0.22f, 0.40f, -0.99f, -0.95f, 0.30f, 0.38f, c("#C62828"))
+    }.build()
+
+    /** An estate/wagon profile (Ford Focus Break): longer body, cabin extends to rear, vertical hatchback tail. */
+    private fun estate(colorName: String): PuckMesh = Builder().apply {
+        val body = carBody(colorName)
+        val glass = c("#2B3440")
+        val tire = c("#1B1B1B")
+        // Wheels (scaled to match longer body).
+        for (y in listOf(0.65f, -0.75f)) {
+            box(-0.49f, -0.37f, y - 0.19f, y + 0.19f, 0f, 0.32f, tire)
+            box(0.37f, 0.49f, y - 0.19f, y + 0.19f, 0f, 0.32f, tire)
+        }
+        // Lower body: rounded nose, vertical rear hatch, flatter roof line (wagon profile).
+        val outline = listOf(-0.45f to -0.96f, 0.45f to -0.96f, 0.45f to 0.82f, 0.38f to 1.00f, -0.38f to 1.00f, -0.45f to 0.82f)
+        loft(ring(outline, 0.12f), ring(outline, 0.46f), body)
+        // Cabin: glass sides and windshield, body-colored roof (extends to near rear for wagon).
+        val cabBottom = ring(listOf(-0.40f to -0.58f, 0.40f to -0.58f, 0.40f to 0.72f, -0.40f to 0.72f), 0.46f)
+        val cabTop = ring(listOf(-0.33f to -0.38f, 0.33f to -0.38f, 0.33f to 0.50f, -0.33f to 0.50f), 0.76f)
+        loft(cabBottom, cabTop, glass, topColor = body, capBottom = false)
+        // Headlights and taillights (extended rear).
+        box(-0.33f, -0.16f, 0.955f, 0.995f, 0.30f, 0.38f, c("#FFF6C8"))
+        box(0.16f, 0.33f, 0.955f, 0.995f, 0.30f, 0.38f, c("#FFF6C8"))
+        box(-0.40f, -0.22f, -1.03f, -0.97f, 0.30f, 0.38f, c("#C62828"))
+        box(0.22f, 0.40f, -1.03f, -0.97f, 0.30f, 0.38f, c("#C62828"))
     }.build()
 
     private fun triangle(): PuckMesh = Builder().apply {

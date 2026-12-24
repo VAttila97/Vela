@@ -55,14 +55,15 @@ object PuckStyle {
      */
     const val SHAPE_ARROW = "arrow"
     const val SHAPE_CAR = "car"
+    const val SHAPE_ESTATE = "estate"
     const val SHAPE_TRIANGLE = "triangle"
     const val SHAPE_UFO = "ufo"
     const val SHAPE_SHIP = "ship"
     const val SHAPE_DUCK = "duck"
-    val CAR_COLORS = listOf("red", "blue", "white", "green", "yellow")
+    val CAR_COLORS = listOf("red", "blue", "white", "green", "yellow", "grey")
     val shape = mutableStateOf(SHAPE_ARROW)
     val carColor = mutableStateOf("red")
-    fun isCar(): Boolean = shape.value == SHAPE_CAR
+    fun isCar(): Boolean = shape.value in (SHAPE_CAR to SHAPE_ESTATE)
 
     fun setShape(context: Context, value: String) {
         shape.value = value
